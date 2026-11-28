@@ -191,6 +191,34 @@ class EmbeddingServiceTest extends TestCase
         Http::assertSentCount(1);
     }
 
+    public function test_base_url_is_normalized_to_v1(): void
+    {
+        $cases = [
+            'https://ai.sinau-app.my.id' => 'https://ai.sinau-app.my.id/v1',
+            'https://ai.sinau-app.my.id/' => 'https://ai.sinau-app.my.id/v1',
+            'https://ai.sinau-app.my.id/v1' => 'https://ai.sinau-app.my.id/v1',
+            'https://ai.sinau-app.my.id/v1/' => 'https://ai.sinau-app.my.id/v1',
+            '' => '',
+        ];
+
+        foreach ($cases as $input => $expected) {
+            $this->assertSame($expected, EmbeddingService::normalizeBaseUrl($input), "input: {$input}");
+        }
+    }
+
+    public function test_requests_go_to_gateway_embeddings_path(): void
+    {
+        config()->set('ai.embedding_base_url', 'https://ai.sinau-app.my.id');
+
+        Http::fake([
+            '*/embeddings' => Http::response($this->response([[0.1, 0.2, 0.3]])),
+        ]);
+
+        app(EmbeddingService::class)->embed('tes');
+
+        Http::assertSent(fn ($request): bool => $request->url() === 'https://ai.sinau-app.my.id/v1/embeddings');
+    }
+
     public function test_cosine_similarity_calculation(): void
     {
         $this->assertEqualsWithDelta(1.0, TextSimilarity::cosine([1.0, 2.0, 3.0], [1.0, 2.0, 3.0]), 0.0001);

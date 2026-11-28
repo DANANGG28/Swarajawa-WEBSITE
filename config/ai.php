@@ -26,9 +26,10 @@ return [
     | Vector Embedding (gateway OpenAI-compatible, POST /v1/embeddings)
     |--------------------------------------------------------------------------
     |
-    | Default memakai gateway dan key yang sama dengan chat, jadi embedding
-    | tidak butuh kredensial tambahan. Variabel AI_EMBEDDING_* hanya perlu
-    | diisi bila ingin memakai endpoint/model lain.
+    | Base URL sengaja dipatok ke gateway, bukan mewarisi AI_PROVIDER_BASE_URL,
+    | karena AI_PROVIDER_BASE_URL bisa menunjuk proxy lokal (localhost:20128)
+    | yang tidak menyediakan endpoint embeddings di setiap environment.
+    | AI_EMBEDDING_* hanya perlu diisi bila memang ingin memakai endpoint lain.
     |
     */
     'embedding_model' => env('AI_EMBEDDING_MODEL', 'gemini/gemini-embedding-2'),
@@ -37,7 +38,7 @@ return [
 
     'embedding_api_key' => env('AI_EMBEDDING_API_KEY', env('AI_PROVIDER_API_KEY')),
 
-    'embedding_base_url' => env('AI_EMBEDDING_BASE_URL', env('AI_PROVIDER_BASE_URL')),
+    'embedding_base_url' => env('AI_EMBEDDING_BASE_URL', 'https://ai.sinau-app.my.id/v1'),
 
     'embedding_retries' => (int) env('AI_EMBEDDING_RETRIES', 5),
 
