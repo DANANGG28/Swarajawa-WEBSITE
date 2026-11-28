@@ -23,14 +23,23 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Vector Embedding Model (Google gemini-embedding-2)
+    | Vector Embedding (gateway OpenAI-compatible, POST /v1/embeddings)
     |--------------------------------------------------------------------------
+    |
+    | Default memakai gateway dan key yang sama dengan chat, jadi embedding
+    | tidak butuh kredensial tambahan. Variabel AI_EMBEDDING_* hanya perlu
+    | diisi bila ingin memakai endpoint/model lain.
+    |
     */
-    'embedding_model' => env('AI_EMBEDDING_MODEL', 'gemini-embedding-2'),
+    'embedding_model' => env('AI_EMBEDDING_MODEL', 'gemini/gemini-embedding-2'),
 
     'embedding_dimension' => (int) env('AI_EMBEDDING_DIMENSION', 768),
 
-    'gemini_api_key' => env('GEMINI_API_KEY'),
+    'embedding_api_key' => env('AI_EMBEDDING_API_KEY', env('AI_PROVIDER_API_KEY')),
 
-    'embedding_base_url' => env('AI_EMBEDDING_BASE_URL', 'https://generativelanguage.googleapis.com/v1beta'),
+    'embedding_base_url' => env('AI_EMBEDDING_BASE_URL', env('AI_PROVIDER_BASE_URL')),
+
+    'embedding_retries' => (int) env('AI_EMBEDDING_RETRIES', 5),
+
+    'embedding_retry_backoff' => (int) env('AI_EMBEDDING_RETRY_BACKOFF', 10),
 ];

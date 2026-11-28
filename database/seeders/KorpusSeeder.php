@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Korpus;
+use App\Services\Ai\EmbeddingService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Artisan;
 
@@ -43,7 +44,7 @@ class KorpusSeeder extends Seeder
             Korpus::updateOrCreate(['judul' => $entry['judul']], $entry);
         }
 
-        if (! empty(config('ai.gemini_api_key'))) {
+        if (app(EmbeddingService::class)->isConfigured()) {
             $this->command?->info('Menjalankan embedding korpus...');
             Artisan::call('korpus:embed');
         }

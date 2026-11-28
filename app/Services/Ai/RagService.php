@@ -23,7 +23,18 @@ class RagService
 {
     public const THRESHOLD = 0.3;
 
+    /**
+     * Batas skor untuk jalur keyword (coverage 0..1). Keyword 4 kata yang
+     * seluruhnya cocok menghasilkan 1.0.
+     */
     public const FALLBACK_THRESHOLD = 0.75;
+
+    /**
+     * Batas skor untuk jalur vektor (kosinus 0..1). Teks Jawa yang relevan
+     * mendarat di ~0.67-0.73, sedangkan pertanyaan di luar topik ~0.46-0.59,
+     * jadi ambang lama 0.75 tidak pernah tercapai dan selalu menolak.
+     */
+    public const VECTOR_FALLBACK_THRESHOLD = 0.6;
 
     public const REFUSAL_TOKEN = 'NANG_NJABA_KORPUS';
 
@@ -76,6 +87,9 @@ class RagService
     /** @var array<string, array<int, string>>|null */
     private static ?array $synonymIndex = null;
 
+    /** Apakah retrieval terakhir memakai jalur vektor. */
+    private bool $retrievedByVector = false;
+
     public function __construct(
         private EmbeddingService $embedding
     ) {}
@@ -95,8 +109,7 @@ class RagService
         $answer = $this->generate($question, $relevant);
 
         if ($answer === null) {
-            $topScore = (float) ($relevant->first()['score'] ?? 0.0);
-            if ($relevant->isEmpty() || $topScore < self::FALLBACK_THRESHOLD) {
+            if ($relevant->isEmpty() || ! $this->meetsFallbackThreshold($relevant)) {
                 return $this->refuse();
             }
 
@@ -142,11 +155,30 @@ class RagService
             $vectorDocs = $this->retrieveByVector($queryVector, $limit);
 
             if ($vectorDocs->isNotEmpty()) {
+                $this->retrievedByVector = true;
+
                 return $vectorDocs;
             }
         }
 
+        $this->retrievedByVector = false;
+
         return $this->retrieveByKeywords($tokens, $limit);
+    }
+
+    /**
+     * Skor vektor dan skor keyword berada di skala berbeda, jadi ambang
+     * penolakan harus mengikuti jalur yang benar-benar dipakai.
+     *
+     * @param  Collection<int, array{item: Korpus, score: float}>  $docs
+     */
+    private function meetsFallbackThreshold(Collection $docs): bool
+    {
+        $threshold = $this->retrievedByVector
+            ? self::VECTOR_FALLBACK_THRESHOLD
+            : self::FALLBACK_THRESHOLD;
+
+        return (float) ($docs->first()['score'] ?? 0.0) >= $threshold;
     }
 
     /**

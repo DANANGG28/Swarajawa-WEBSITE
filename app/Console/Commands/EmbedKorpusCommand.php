@@ -27,8 +27,8 @@ class EmbedKorpusCommand extends Command
      */
     public function handle(EmbeddingService $embeddingService): int
     {
-        if (empty(config('ai.gemini_api_key'))) {
-            $this->error('GEMINI_API_KEY belum dikonfigurasi. Silakan isi di file .env.');
+        if (! $embeddingService->isConfigured()) {
+            $this->error('Endpoint/key embedding belum dikonfigurasi. Isi AI_PROVIDER_BASE_URL dan AI_PROVIDER_API_KEY di .env.');
 
             return self::FAILURE;
         }
@@ -49,7 +49,9 @@ class EmbedKorpusCommand extends Command
         $bar = $this->output->createProgressBar($total);
         $bar->start();
 
-        $query->chunkById(50, function ($records) use ($embeddingService, $bar): void {
+        $failed = 0;
+
+        $query->chunkById(50, function ($records) use ($embeddingService, $bar, &$failed): void {
             $texts = [];
             foreach ($records as $record) {
                 $texts[$record->id] = "{$record->judul}\nKategori: {$record->kategori}\n{$record->konten}";
@@ -59,15 +61,26 @@ class EmbedKorpusCommand extends Command
 
             foreach ($records as $record) {
                 $vector = $vectors[$record->id] ?? null;
-                if ($vector !== null) {
+
+                if ($vector === null) {
+                    $failed++;
+                } else {
                     $record->update(['embedding' => $vector]);
                 }
+
                 $bar->advance();
             }
         });
 
         $bar->finish();
         $this->newLine();
+
+        if ($failed > 0) {
+            $this->error("{$failed} dari {$total} entri gagal di-embed. Jalankan ulang perintah ini untuk mencoba sisanya.");
+
+            return self::FAILURE;
+        }
+
         $this->info('Proses embedding korpus selesai.');
 
         return self::SUCCESS;

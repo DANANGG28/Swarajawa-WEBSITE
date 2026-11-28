@@ -144,13 +144,19 @@ Mengisi data awal:
 ./vendor/bin/sail artisan db:seed
 ```
 
-`KorpusSeeder` otomatis menjalankan `korpus:embed` bila `GEMINI_API_KEY` terisi.
-Untuk mengisi atau memperbarui vektor korpus secara manual:
+`KorpusSeeder` otomatis menjalankan `korpus:embed` bila endpoint/key embedding
+sudah terisi. Embedding memakai gateway OpenAI-compatible yang sama dengan chat
+(`AI_PROVIDER_BASE_URL` + `AI_PROVIDER_API_KEY`), jadi tidak butuh kredensial
+terpisah. Untuk mengisi atau memperbarui vektor korpus secara manual:
 
 ```bash
 ./vendor/bin/sail artisan korpus:embed          # hanya baris yang belum punya embedding
 ./vendor/bin/sail artisan korpus:embed --force  # timpa semua embedding
 ```
+
+Command mengembalikan exit code 1 bila ada baris yang gagal, dan baris yang
+sudah ter-embed tidak disentuh, sehingga aman dijalankan ulang untuk melanjutkan
+sisa yang tertinggal akibat rate limit.
 
 Kolom `korpus.embedding` memakai tipe `vector` dari pgvector. Image PostgreSQL
 di `docker-compose.yml` sudah `pgvector/pgvector:pg18`. Bila ekstensinya tidak
