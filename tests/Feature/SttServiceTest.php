@@ -82,6 +82,62 @@ class SttServiceTest extends TestCase
         Http::assertSent(fn ($request): bool => $this->multipartField($request, 'response_format') === 'verbose_json');
     }
 
+    /**
+     * `tempnam()` menghasilkan nama tanpa ekstensi, dan Groq menolak berkas
+     * tanpa ekstensi yang dikenal ("unsupported_audio_format"). Sebelum
+     * diperbaiki, semua request `/api/speech/stt` jatuh ke mock.
+     */
+    public function test_base64_audio_keeps_extension_from_data_uri(): void
+    {
+        Http::fake([
+            '*/audio/transcriptions' => Http::response([
+                'text' => 'sugeng enjang',
+                'segments' => [['avg_logprob' => -0.1, 'duration' => 2.0]],
+            ]),
+        ]);
+
+        $b64 = 'data:audio/mpeg;base64,'.base64_encode('ID3fake-mp3-bytes');
+
+        $result = app(SttService::class)->transcribe($b64, 'jv');
+
+        $this->assertTrue($result['success'] ?? true);
+        $this->assertSame('sugeng enjang', $result['transcript']);
+
+        Http::assertSent(function ($request): bool {
+            $filename = '';
+
+            foreach ($request->data() as $part) {
+                if (is_array($part) && ($part['name'] ?? null) === 'file') {
+                    $filename = (string) ($part['filename'] ?? '');
+                }
+            }
+
+            return str_ends_with($filename, '.mp3');
+        });
+    }
+
+    public function test_base64_without_data_uri_defaults_to_wav_extension(): void
+    {
+        Http::fake([
+            '*/audio/transcriptions' => Http::response([
+                'text' => 'tes',
+                'segments' => [['avg_logprob' => -0.1, 'duration' => 1.0]],
+            ]),
+        ]);
+
+        app(SttService::class)->transcribe(base64_encode('RIFFfake-wav'), 'jv');
+
+        Http::assertSent(function ($request): bool {
+            foreach ($request->data() as $part) {
+                if (is_array($part) && ($part['name'] ?? null) === 'file') {
+                    return str_ends_with((string) ($part['filename'] ?? ''), '.wav');
+                }
+            }
+
+            return false;
+        });
+    }
+
     public function test_reports_failure_on_error_status(): void
     {
         Http::fake(['*/audio/transcriptions' => Http::response(['error' => 'nope'], 500)]);

@@ -46,6 +46,11 @@ class SttService
             return $this->mock($language, $mockTranscript);
         }
 
+        $mime = 'audio/wav';
+        if (preg_match('/^data:([^;]+);base64,/', $audioBase64, $matches) === 1) {
+            $mime = strtolower($matches[1]);
+        }
+
         $audioBase64 = preg_replace('/^data:[^;]+;base64,/', '', $audioBase64) ?? $audioBase64;
         $decoded = base64_decode($audioBase64, true);
 
@@ -53,12 +58,15 @@ class SttService
             return $this->mock($language, $mockTranscript, 'Audio base64 tidak valid.');
         }
 
+        // Groq menolak berkas tanpa ekstensi yang dikenal, sedangkan tempnam()
+        // menghasilkan nama tanpa ekstensi. Pertahankan ekstensi dari MIME.
         $tmpPath = tempnam(sys_get_temp_dir(), 'sinau_stt_');
 
         if ($tmpPath === false) {
             return $this->mock($language, $mockTranscript, 'Gagal membuat berkas sementara.');
         }
 
+        $tmpPath .= '.'.$this->extensionForMime($mime);
         file_put_contents($tmpPath, $decoded);
 
         try {
@@ -66,6 +74,23 @@ class SttService
         } finally {
             @unlink($tmpPath);
         }
+    }
+
+    /**
+     * Ekstensi berkas audio dari MIME data URI.
+     */
+    private function extensionForMime(string $mime): string
+    {
+        return match (true) {
+            str_contains($mime, 'mpeg'), str_contains($mime, 'mp3') => 'mp3',
+            str_contains($mime, 'mp4'), str_contains($mime, 'm4a') => 'm4a',
+            str_contains($mime, 'ogg') => 'ogg',
+            str_contains($mime, 'opus') => 'opus',
+            str_contains($mime, 'webm') => 'webm',
+            str_contains($mime, 'flac') => 'flac',
+            str_contains($mime, 'mpga') => 'mpga',
+            default => 'wav',
+        };
     }
 
     /**
