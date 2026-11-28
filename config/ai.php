@@ -42,4 +42,6 @@ return [
     'embedding_retries' => (int) env('AI_EMBEDDING_RETRIES', 5),
 
     'embedding_retry_backoff' => (int) env('AI_EMBEDDING_RETRY_BACKOFF', 10),
+
+    'embedding_pause_ms' => (int) env('AI_EMBEDDING_PAUSE_MS', 2000),
 ];

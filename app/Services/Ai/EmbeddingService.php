@@ -86,8 +86,16 @@ class EmbeddingService
         }
 
         $results = [];
+        $pause = max(0, (int) config('ai.embedding_pause_ms', 2000));
+        $first = true;
 
         foreach (array_chunk($texts, $batchSize, true) as $chunk) {
+            if (! $first && $pause > 0) {
+                usleep($pause * 1000);
+            }
+
+            $first = false;
+
             $vectors = $this->embedChunk(array_values($chunk));
 
             $keys = array_keys($chunk);

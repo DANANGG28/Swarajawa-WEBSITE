@@ -18,6 +18,7 @@ class EmbeddingServiceTest extends TestCase
         config()->set('ai.embedding_model', 'gemini/gemini-embedding-2');
         config()->set('ai.embedding_dimension', 3);
         config()->set('ai.embedding_retries', 1);
+        config()->set('ai.embedding_pause_ms', 0);
     }
 
     public function test_embed_returns_float_array_on_success(): void

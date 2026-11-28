@@ -158,6 +158,12 @@ Command mengembalikan exit code 1 bila ada baris yang gagal, dan baris yang
 sudah ter-embed tidak disentuh, sehingga aman dijalankan ulang untuk melanjutkan
 sisa yang tertinggal akibat rate limit.
 
+Gateway meneruskan kuota Gemini per akun. Backfill 2112 baris bisa menghabiskan
+kuota dan membalas `429` dengan reset ~8-60 detik. Service sudah menahan laju
+(`AI_EMBEDDING_PAUSE_MS`, default 2000 ms antar batch) dan mencoba ulang
+(`AI_EMBEDDING_RETRIES`, default 5). Kalau tetap kena limit, jalankan perintah
+yang sama lagi — baris yang sudah terisi dilewati.
+
 Kolom `korpus.embedding` memakai tipe `vector` dari pgvector. Image PostgreSQL
 di `docker-compose.yml` sudah `pgvector/pgvector:pg18`. Bila ekstensinya tidak
 tersedia, migrasi menurunkan kolom ke `json` dan retrieval menghitung kosinus
