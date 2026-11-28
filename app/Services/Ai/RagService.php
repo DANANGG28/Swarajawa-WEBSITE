@@ -5,8 +5,6 @@ namespace App\Services\Ai;
 use App\Models\Korpus;
 use App\Support\TextSimilarity;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Http;
-use Throwable;
 
 /**
  * Chatbot RAG dengan guardrail pasinaon & penerjemahan basa Jawa (FR-9).
@@ -23,7 +21,18 @@ class RagService
 {
     public const THRESHOLD = 0.3;
 
+    /**
+     * Batas skor untuk jalur keyword (coverage 0..1). Keyword 4 kata yang
+     * seluruhnya cocok menghasilkan 1.0.
+     */
     public const FALLBACK_THRESHOLD = 0.75;
+
+    /**
+     * Batas skor untuk jalur vektor (kosinus 0..1). Teks Jawa yang relevan
+     * mendarat di ~0.67-0.73, sedangkan pertanyaan di luar topik ~0.46-0.59,
+     * jadi ambang lama 0.75 tidak pernah tercapai dan selalu menolak.
+     */
+    public const VECTOR_FALLBACK_THRESHOLD = 0.6;
 
     public const REFUSAL_TOKEN = 'NANG_NJABA_KORPUS';
 
@@ -76,8 +85,12 @@ class RagService
     /** @var array<string, array<int, string>>|null */
     private static ?array $synonymIndex = null;
 
+    /** Apakah retrieval terakhir memakai jalur vektor. */
+    private bool $retrievedByVector = false;
+
     public function __construct(
-        private EmbeddingService $embedding
+        private EmbeddingService $embedding,
+        private ChatClient $chatClient,
     ) {}
 
     /**
@@ -95,8 +108,7 @@ class RagService
         $answer = $this->generate($question, $relevant);
 
         if ($answer === null) {
-            $topScore = (float) ($relevant->first()['score'] ?? 0.0);
-            if ($relevant->isEmpty() || $topScore < self::FALLBACK_THRESHOLD) {
+            if ($relevant->isEmpty() || ! $this->meetsFallbackThreshold($relevant)) {
                 return $this->refuse();
             }
 
@@ -142,11 +154,30 @@ class RagService
             $vectorDocs = $this->retrieveByVector($queryVector, $limit);
 
             if ($vectorDocs->isNotEmpty()) {
+                $this->retrievedByVector = true;
+
                 return $vectorDocs;
             }
         }
 
+        $this->retrievedByVector = false;
+
         return $this->retrieveByKeywords($tokens, $limit);
+    }
+
+    /**
+     * Skor vektor dan skor keyword berada di skala berbeda, jadi ambang
+     * penolakan harus mengikuti jalur yang benar-benar dipakai.
+     *
+     * @param  Collection<int, array{item: Korpus, score: float}>  $docs
+     */
+    private function meetsFallbackThreshold(Collection $docs): bool
+    {
+        $threshold = $this->retrievedByVector
+            ? self::VECTOR_FALLBACK_THRESHOLD
+            : self::FALLBACK_THRESHOLD;
+
+        return (float) ($docs->first()['score'] ?? 0.0) >= $threshold;
     }
 
     /**
@@ -288,32 +319,7 @@ class RagService
      */
     private function chat(array $messages, float $temperature = 0.2): ?string
     {
-        $baseUrl = config('ai.base_url');
-
-        if (blank($baseUrl)) {
-            return null;
-        }
-
-        try {
-            $response = Http::withToken((string) config('ai.api_key'))
-                ->acceptJson()
-                ->timeout((int) config('ai.timeout', 30))
-                ->post(rtrim((string) $baseUrl, '/').'/chat/completions', [
-                    'model' => config('ai.model'),
-                    'temperature' => $temperature,
-                    'messages' => $messages,
-                ]);
-
-            if (! $response->successful()) {
-                return null;
-            }
-
-            $content = $response->json('choices.0.message.content');
-
-            return is_string($content) && trim($content) !== '' ? $content : null;
-        } catch (Throwable) {
-            return null;
-        }
+        return $this->chatClient->complete($messages, ['temperature' => $temperature]);
     }
 
     private function feedbackSystemPrompt(): string

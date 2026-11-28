@@ -90,6 +90,7 @@ class SttService
             $res = $this->transcribeWithGroq($audio, $languageCode, $mockTranscript);
             if (($res['success'] ?? false) === true) {
                 unset($res['success']);
+
                 return $res;
             }
             $lastError = $res['error'] ?? null;
@@ -113,21 +114,22 @@ class SttService
         $groqLang = ($languageCode === 'jav' || $languageCode === 'jw') ? 'jv' : $languageCode;
         try {
             $response = Http::withHeaders([
-                'Authorization' => 'Bearer ' . config('services.groq.api_key'),
+                'Authorization' => 'Bearer '.config('services.groq.api_key'),
             ])->timeout(30)->attach(
                 'file', fopen($filePath, 'r'), $fileName
-            )->post('https://api.groq.com/openai/v1/audio/transcriptions', [
+            )->post(config('services.groq.transcription_url', 'https://api.groq.com/openai/v1/audio/transcriptions'), [
                 'model' => config('services.groq.whisper_model', 'whisper-large-v3'),
                 'language' => $groqLang,
                 'temperature' => 0,
-                'response_format' => 'json',
+                'response_format' => 'verbose_json',
             ]);
 
             if ($response->failed()) {
                 Log::warning('Groq Whisper STT gagal', ['status' => $response->status(), 'body' => $response->body()]);
+
                 return [
                     'success' => false,
-                    'error' => 'Groq Whisper gagal: ' . $response->status(),
+                    'error' => 'Groq Whisper gagal: '.$response->status(),
                 ];
             }
 
@@ -140,16 +142,48 @@ class SttService
                 'language' => $languageCode,
                 'transcript' => $text,
                 'text' => $text,
-                'confidence' => 0.95,
+                'confidence' => $this->confidenceFromSegments($data['segments'] ?? null),
                 'error' => null,
             ];
         } catch (\Throwable $e) {
             Log::warning('Groq Whisper STT exception', ['message' => $e->getMessage()]);
+
             return [
                 'success' => false,
                 'error' => $e->getMessage(),
             ];
         }
+    }
+
+    /**
+     * Keyakinan transkripsi dari `avg_logprob` Whisper.
+     *
+     * Groq tidak mengirim field `confidence`; nilai tetap seperti 0.95 adalah
+     * karangan. `avg_logprob` adalah log-probabilitas rata-rata per token,
+     * dipetakan ke 0..1 lewat exp() lalu dirata-rata berbobot durasi segmen.
+     */
+    private function confidenceFromSegments(mixed $segments): ?float
+    {
+        if (! is_array($segments) || $segments === []) {
+            return null;
+        }
+
+        $weighted = 0.0;
+        $totalWeight = 0.0;
+
+        foreach ($segments as $segment) {
+            if (! is_array($segment) || ! isset($segment['avg_logprob'])) {
+                return null;
+            }
+
+            $weight = max(0.0, (float) ($segment['duration'] ?? 0.0));
+            $weight = $weight > 0.0 ? $weight : 1.0;
+
+            $weighted += exp((float) $segment['avg_logprob']) * $weight;
+            $totalWeight += $weight;
+        }
+
+        return $totalWeight > 0.0 ? round($weighted / $totalWeight, 4) : null;
     }
 
     /**
@@ -174,7 +208,8 @@ class SttService
 
             if ($response->failed()) {
                 Log::warning('ElevenLabs STT gagal', ['status' => $response->status()]);
-                return $this->mock($languageCode, $mockTranscript, 'ElevenLabs STT gagal: ' . $response->status());
+
+                return $this->mock($languageCode, $mockTranscript, 'ElevenLabs STT gagal: '.$response->status());
             }
 
             $data = $response->json();
@@ -190,6 +225,7 @@ class SttService
             ];
         } catch (\Throwable $e) {
             Log::warning('ElevenLabs STT exception', ['message' => $e->getMessage()]);
+
             return $this->mock($languageCode, $mockTranscript, $e->getMessage());
         }
     }

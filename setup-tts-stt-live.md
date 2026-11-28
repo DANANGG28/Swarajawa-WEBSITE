@@ -88,7 +88,7 @@ Sudah dicoba berkali-kali daftar Azure (free trial & pay-as-you-go) dan selalu k
 |---|---|---|
 | TTS | **edge-tts** | Gratis, tanpa akun; numpang endpoint gratis "Read Aloud" Microsoft Edge yang memakai mesin Azure Neural TTS yang sama (`jv-ID-DimasNeural`). SSML penuh didukung karena mesinnya asli Azure. |
 | STT | **ElevenLabs Scribe** | Akurasi terbaik untuk Bahasa Jawa (kategori "Good", WER 10-20% di Scribe v2), tidak butuh GPU lokal, free tier ~2.5 jam audio/bulan. |
-| Koreksi (khusus Latihan Ngomong) | **RagService (Gemini 3.8 Flash)** | Sudah ada di project, dipakai chatbot RAG lewat proxy `http://localhost:20128/v1`. |
+| Koreksi (khusus Latihan Ngomong) | **RagService (Gemini 3.8 Flash)** | Sudah ada di project, dipakai chatbot RAG lewat gateway `https://ai.sinau-app.my.id/v1`. |
 
 **Catatan penting soal edge-tts:** ini BUKAN API resmi Microsoft — reverse-engineered dari fitur "Read Aloud" di Edge browser. Cocok untuk development/demo/skripsi, tapi bisa berubah/berhenti berfungsi sewaktu-waktu tanpa pemberitahuan. Karena TTS soal juga pakai pola lazy-cache (lihat dokumentasi terpisah), risiko ini hanya berdampak ke audio yang belum pernah digenerate.
 
@@ -132,7 +132,7 @@ EDGE_TTS_VOICE_SITI=jv-ID-SitiNeural
 EDGE_TTS_BINARY=edge-tts   # ganti kalau pakai path python -m edge_tts
 
 # Gemini (sudah ada, dipakai ulang dari RagService — khusus Latihan Ngomong)
-GEMINI_PROXY_URL=http://localhost:20128/v1
+GEMINI_PROXY_URL=https://ai.sinau-app.my.id/v1
 GEMINI_MODEL=gemini-3.8-flash
 ```
 
@@ -549,5 +549,5 @@ Cek satu-satu dulu (STT saja → TTS saja → baru gabungan) supaya kalau ada ya
 - [ ] Akun ElevenLabs + API key tersimpan di `.env`
 - [ ] `config/services.php` sudah ditambah entri `elevenlabs` & `edge_tts`
 - [ ] Storage disk `public` sudah di-link (`php artisan storage:link`)
-- [ ] Proxy Gemini di `http://localhost:20128/v1` tetap jalan (dipakai bareng chatbot RAG, dipakai lagi untuk Latihan Ngomong)
+- [ ] Gateway Gemini di `https://ai.sinau-app.my.id/v1` merespons (dipakai bareng chatbot RAG dan Latihan Ngomong)
 - [ ] Field `respons_benar`/`respons_hampir_benar`/`respons_salah` sudah ditambah ke skema `soal`/`opsi_jawaban` untuk Quiz Suara

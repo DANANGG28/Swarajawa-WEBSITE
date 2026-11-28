@@ -144,18 +144,46 @@ Mengisi data awal:
 ./vendor/bin/sail artisan db:seed
 ```
 
-`KorpusSeeder` otomatis menjalankan `korpus:embed` bila `GEMINI_API_KEY` terisi.
-Untuk mengisi atau memperbarui vektor korpus secara manual:
+`KorpusSeeder` otomatis menjalankan `korpus:embed` bila endpoint/key embedding
+sudah terisi. Chatbot RAG, Latihan Ngomong, Voice Tutor, dan embedding semuanya
+memakai gateway `https://ai.sinau-app.my.id/v1`; embedding tidak butuh kredensial
+terpisah karena ikut `AI_PROVIDER_API_KEY`. Untuk mengisi atau memperbarui vektor
+korpus secara manual:
 
 ```bash
 ./vendor/bin/sail artisan korpus:embed          # hanya baris yang belum punya embedding
 ./vendor/bin/sail artisan korpus:embed --force  # timpa semua embedding
 ```
 
+Command mengembalikan exit code 1 bila ada baris yang gagal, dan baris yang
+sudah ter-embed tidak disentuh, sehingga aman dijalankan ulang untuk melanjutkan
+sisa yang tertinggal akibat rate limit.
+
+Gateway meneruskan kuota Gemini per akun. Backfill 2112 baris bisa menghabiskan
+kuota dan membalas `429` dengan reset ~8-60 detik. Service sudah menahan laju
+(`AI_EMBEDDING_PAUSE_MS`, default 2000 ms antar batch) dan mencoba ulang
+(`AI_EMBEDDING_RETRIES`, default 5). Kalau tetap kena limit, jalankan perintah
+yang sama lagi — baris yang sudah terisi dilewati.
+
 Kolom `korpus.embedding` memakai tipe `vector` dari pgvector. Image PostgreSQL
 di `docker-compose.yml` sudah `pgvector/pgvector:pg18`. Bila ekstensinya tidak
 tersedia, migrasi menurunkan kolom ke `json` dan retrieval menghitung kosinus
 di PHP, jadi aplikasi tetap jalan tanpa pgvector.
+
+Di Supabase, ekstensi `vector` dipasang ke schema `extensions`, bukan `public`.
+Koneksi default sudah memakai `DB_SEARCH_PATH=public,extensions`; kalau nilai
+itu dikosongkan, cast `?::vector` akan gagal walau ekstensinya terpasang.
+Pasang sekali lewat SQL Editor (atau biarkan migrasi melakukannya):
+
+```sql
+create schema if not exists extensions;
+create extension if not exists vector with schema extensions;
+
+alter table public.korpus add column if not exists embedding extensions.vector(768);
+
+create index if not exists korpus_embedding_hnsw_idx
+    on public.korpus using hnsw (embedding extensions.vector_cosine_ops);
+```
 
 ---
 
