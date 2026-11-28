@@ -125,7 +125,7 @@ Untuk subset `conversation`, gabungkan context + kedua utterance jadi satu `kont
 
 ## Konfigurasi AI Provider & Keamanan API Key
 
-Model yang dipakai: **Gemini 3.8 Flash**, diakses lewat **custom provider/proxy** di endpoint `http://localhost:20128/v1` (kemungkinan proxy lokal/gateway yang expose format OpenAI-compatible — verifikasi dulu apakah proxy ini butuh API key sendiri atau meneruskan ke API key Gemini asli di belakangnya).
+Model yang dipakai: **Gemini 3.8 Flash**, diakses lewat gateway OpenAI-compatible `https://ai.sinau-app.my.id/v1` (default di `config/ai.php`). Endpoint yang sama dipakai chatbot RAG, Latihan Ngomong, dan Voice Tutor.
 
 ### Penyimpanan key
 
@@ -133,17 +133,17 @@ Model yang dipakai: **Gemini 3.8 Flash**, diakses lewat **custom provider/proxy*
 
 2. Tambahkan ke `.env` (jangan commit file ini — pastikan `.env` ada di `.gitignore`):
    ```
-   AI_PROVIDER_BASE_URL=http://localhost:20128/v1
+   AI_PROVIDER_BASE_URL=https://ai.sinau-app.my.id/v1
    AI_PROVIDER_API_KEY=isi-key-di-sini
-   AI_PROVIDER_MODEL=gemini-3.8-flash
+   AI_PROVIDER_MODEL=ag/gemini-3.8-flash
    ```
 
 3. Buat file config terpisah `config/ai.php` (jangan taruh langsung `env()` di service class — best practice Laravel supaya bisa di-cache dengan `config:cache`):
    ```php
    return [
-       'base_url' => env('AI_PROVIDER_BASE_URL'),
+       'base_url' => env('AI_PROVIDER_BASE_URL', 'https://ai.sinau-app.my.id/v1'),
        'api_key' => env('AI_PROVIDER_API_KEY'),
-       'model' => env('AI_PROVIDER_MODEL', 'gemini-3.8-flash'),
+       'model' => env('AI_PROVIDER_MODEL', 'ag/gemini-3.8-flash'),
    ];
    ```
 
@@ -159,13 +159,15 @@ Model yang dipakai: **Gemini 3.8 Flash**, diakses lewat **custom provider/proxy*
 
 5. Sediakan `.env.example` dengan key **kosong** (`AI_PROVIDER_API_KEY=`) supaya anggota tim tahu variabel apa yang perlu diisi, tanpa expose key asli di repo.
 
-### Karena endpoint-nya `localhost`
+### Catatan endpoint gateway
 
-Karena base URL mengarah ke `localhost:20128`, ini kemungkinan proxy yang jalan di mesin/server yang sama dengan aplikasi Laravel (misal LiteLLM proxy, atau custom gateway buatan tim). Catatan penting:
+Base URL default sekarang `https://ai.sinau-app.my.id/v1`, bukan `localhost`, jadi chatbot dan Voice Tutor tidak bergantung pada proxy lokal di mesin developer.
 
-- **Ini hanya akan bekerja di environment tempat proxy tersebut berjalan.** Kalau nanti deploy Laravel ke server terpisah dari proxy-nya (misal Laravel di satu container Dokploy, proxy di container lain), `localhost` tidak akan bisa diakses — harus diganti ke hostname/service-name container yang benar (misal `http://ai-proxy:20128/v1` kalau pakai Docker network internal). Pastikan `AI_PROVIDER_BASE_URL` gampang diganti per environment lewat `.env`, jangan di-hardcode sebagai `localhost` di config default.
-- Jangan expose port proxy ini ke publik internet tanpa autentikasi tambahan — kalau proxy tidak minta API key sendiri dan cuma meneruskan ke key Gemini asli, siapa pun yang bisa akses port itu bisa memakai kuota Gemini kamu secara bebas.
-- Log request ke proxy ini sebaiknya tidak mencatat isi header `Authorization` (banyak HTTP client Laravel/Guzzle logging middleware secara default mencatat header — cek dan redact kalau ada logging aktif).
+- Gateway ini **streaming secara default**. Request chat wajib mengirim `stream: false` **dan** `Accept: application/json`; tanpa keduanya respons berupa SSE (`data: {...}`) sehingga `choices.0.message.content` bernilai `null` dan service diam-diam jatuh ke fallback. Ini ditangani `App\Services\Ai\ChatClient`.
+- Endpoint `/v1/embeddings` menerima field `dimensions` (OpenAI-compatible), bukan `output_dimensionality` milik Gemini native.
+- Endpoint audio transkripsi belum tersedia di gateway (`No credentials for provider: groq`), jadi STT masih memanggil Groq langsung lewat `STT_TRANSCRIPTION_URL`.
+- Jangan expose API key gateway di kode atau config yang ter-commit; key tetap dari `.env`.
+- Log request tidak boleh mencatat header `Authorization` — cek dan redact bila ada logging aktif.
 
 ### Guardrail tambahan terkait biaya
 

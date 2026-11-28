@@ -5,8 +5,6 @@ namespace App\Services\Ai;
 use App\Models\Korpus;
 use App\Support\TextSimilarity;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Http;
-use Throwable;
 
 /**
  * Chatbot RAG dengan guardrail pasinaon & penerjemahan basa Jawa (FR-9).
@@ -91,7 +89,8 @@ class RagService
     private bool $retrievedByVector = false;
 
     public function __construct(
-        private EmbeddingService $embedding
+        private EmbeddingService $embedding,
+        private ChatClient $chatClient,
     ) {}
 
     /**
@@ -320,32 +319,7 @@ class RagService
      */
     private function chat(array $messages, float $temperature = 0.2): ?string
     {
-        $baseUrl = config('ai.base_url');
-
-        if (blank($baseUrl)) {
-            return null;
-        }
-
-        try {
-            $response = Http::withToken((string) config('ai.api_key'))
-                ->acceptJson()
-                ->timeout((int) config('ai.timeout', 30))
-                ->post(rtrim((string) $baseUrl, '/').'/chat/completions', [
-                    'model' => config('ai.model'),
-                    'temperature' => $temperature,
-                    'messages' => $messages,
-                ]);
-
-            if (! $response->successful()) {
-                return null;
-            }
-
-            $content = $response->json('choices.0.message.content');
-
-            return is_string($content) && trim($content) !== '' ? $content : null;
-        } catch (Throwable) {
-            return null;
-        }
+        return $this->chatClient->complete($messages, ['temperature' => $temperature]);
     }
 
     private function feedbackSystemPrompt(): string

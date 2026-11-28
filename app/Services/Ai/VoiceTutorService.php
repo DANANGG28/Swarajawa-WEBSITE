@@ -2,16 +2,16 @@
 
 namespace App\Services\Ai;
 
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
-use Throwable;
-
 /**
  * Service Voice Tutor Basa Jawa ("Si Swara") — Interaksi dua arah ala GoPrep.gg Preppy AI.
  * Menghasilkan balasan ucapan, ekspresi avatar, tantangan peniruan lafal, dan kosakata baru.
  */
 class VoiceTutorService
 {
+    public function __construct(
+        private readonly ChatClient $chatClient,
+    ) {}
+
     /**
      * Hasilkan respon tutor percakapan Basa Jawa.
      *
@@ -87,69 +87,43 @@ PROMPT;
 
         $messages[] = ['role' => 'user', 'content' => $userText];
 
-        // Opsi A: Groq Chat Completion (Llama 3.3 / 3.1 Instant ~250ms)
-        $groqKey = config('services.groq.api_key');
-        if (filled($groqKey)) {
-            try {
-                $response = Http::withHeaders([
-                    'Authorization' => 'Bearer ' . $groqKey,
-                ])->timeout(8)->post('https://api.groq.com/openai/v1/chat/completions', [
-                    'model' => 'qwen/qwen3.8-27b',
-                    'messages' => $messages,
-                    'temperature' => 0.3,
-                    'max_tokens' => 200,
-                    'response_format' => ['type' => 'json_object'],
-                ]);
+        // Gateway LLM (OpenAI-compatible). `stream: false` wajib karena
+        // gateway ini streaming by default dan SSE membuat JSON tidak utuh.
+        $raw = $this->chatClient->complete($messages, [
+            'temperature' => 0.3,
+            'max_tokens' => 200,
+            'response_format' => ['type' => 'json_object'],
+        ]);
 
-                if ($response->successful()) {
-                    $jsonStr = $response->json('choices.0.message.content');
-                    $parsed = json_decode((string) $jsonStr, true);
-                    if (is_array($parsed) && isset($parsed['balasan_teks'])) {
-                        return [
-                            'balasan_teks' => (string) $parsed['balasan_teks'],
-                            'voice' => ! empty($parsed['voice']) ? (string) $parsed['voice'] : 'id-ID-ArdiNeural',
-                            'expression' => in_array($parsed['expression'] ?? '', ['happy', 'neutral', 'thinking', 'speaking', 'curious']) ? $parsed['expression'] : 'happy',
-                            'suggested_repeat' => ! empty($parsed['suggested_repeat']) ? (string) $parsed['suggested_repeat'] : null,
-                            'vocabulary' => is_array($parsed['vocabulary'] ?? null) ? $parsed['vocabulary'] : [],
-                        ];
-                    }
-                }
-            } catch (Throwable $e) {
-                Log::warning('VoiceTutor Groq LLM failed: ' . $e->getMessage());
+        if ($raw !== null) {
+            $parsed = $this->parseReply($raw);
+
+            if ($parsed !== null) {
+                return $parsed;
             }
         }
 
-        // Opsi B: Custom AI Provider / Gemini Proxy
-        $aiKey = config('ai.api_key');
-        $baseUrl = config('ai.base_url');
-        if (filled($baseUrl)) {
-            try {
-                $client = filled($aiKey) ? Http::withToken((string) $aiKey) : Http::asJson();
-                $response = $client->timeout(8)->post(rtrim((string) $baseUrl, '/') . '/chat/completions', [
-                    'model' => config('ai.model', 'gemini-3.8-flash'),
-                    'messages' => $messages,
-                    'temperature' => 0.3,
-                    'max_tokens' => 200,
-                ]);
+        return null;
+    }
 
-                if ($response->successful()) {
-                    $raw = (string) $response->json('choices.0.message.content');
-                    // Bersihkan formatting markdown json jika ada
-                    $clean = preg_replace('/^```(?:json)?\s*|\s*```$/m', '', trim($raw)) ?? $raw;
-                    $parsed = json_decode($clean, true);
-                    if (is_array($parsed) && isset($parsed['balasan_teks'])) {
-                        return [
-                            'balasan_teks' => (string) $parsed['balasan_teks'],
-                            'voice' => ! empty($parsed['voice']) ? (string) $parsed['voice'] : 'id-ID-ArdiNeural',
-                            'expression' => in_array($parsed['expression'] ?? '', ['happy', 'neutral', 'thinking', 'speaking', 'curious']) ? $parsed['expression'] : 'happy',
-                            'suggested_repeat' => ! empty($parsed['suggested_repeat']) ? (string) $parsed['suggested_repeat'] : null,
-                            'vocabulary' => is_array($parsed['vocabulary'] ?? null) ? $parsed['vocabulary'] : [],
-                        ];
-                    }
-                }
-            } catch (Throwable $e) {
-                Log::warning('VoiceTutor AI Provider failed: ' . $e->getMessage());
-            }
+    /**
+     * Ubah balasan mentah LLM menjadi struktur tutor.
+     *
+     * @return array{balasan_teks: string, voice: string, expression: string, suggested_repeat: ?string, vocabulary: array<int, mixed>}|null
+     */
+    private function parseReply(string $raw): ?array
+    {
+        $clean = preg_replace('/^```(?:json)?\s*|\s*```$/m', '', trim($raw)) ?? $raw;
+        $parsed = json_decode($clean, true);
+
+        if (is_array($parsed) && isset($parsed['balasan_teks'])) {
+            return [
+                'balasan_teks' => (string) $parsed['balasan_teks'],
+                'voice' => ! empty($parsed['voice']) ? (string) $parsed['voice'] : 'id-ID-ArdiNeural',
+                'expression' => in_array($parsed['expression'] ?? '', ['happy', 'neutral', 'thinking', 'speaking', 'curious']) ? $parsed['expression'] : 'happy',
+                'suggested_repeat' => ! empty($parsed['suggested_repeat']) ? (string) $parsed['suggested_repeat'] : null,
+                'vocabulary' => is_array($parsed['vocabulary'] ?? null) ? $parsed['vocabulary'] : [],
+            ];
         }
 
         return null;

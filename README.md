@@ -145,9 +145,10 @@ Mengisi data awal:
 ```
 
 `KorpusSeeder` otomatis menjalankan `korpus:embed` bila endpoint/key embedding
-sudah terisi. Embedding memakai gateway OpenAI-compatible yang sama dengan chat
-(`AI_PROVIDER_BASE_URL` + `AI_PROVIDER_API_KEY`), jadi tidak butuh kredensial
-terpisah. Untuk mengisi atau memperbarui vektor korpus secara manual:
+sudah terisi. Chatbot RAG, Latihan Ngomong, Voice Tutor, dan embedding semuanya
+memakai gateway `https://ai.sinau-app.my.id/v1`; embedding tidak butuh kredensial
+terpisah karena ikut `AI_PROVIDER_API_KEY`. Untuk mengisi atau memperbarui vektor
+korpus secara manual:
 
 ```bash
 ./vendor/bin/sail artisan korpus:embed          # hanya baris yang belum punya embedding

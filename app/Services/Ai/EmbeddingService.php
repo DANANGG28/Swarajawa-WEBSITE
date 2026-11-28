@@ -2,6 +2,7 @@
 
 namespace App\Services\Ai;
 
+use App\Support\AiGateway;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -27,7 +28,7 @@ class EmbeddingService
 
     public function __construct()
     {
-        $this->baseUrl = self::normalizeBaseUrl((string) config('ai.embedding_base_url'));
+        $this->baseUrl = AiGateway::normalizeBaseUrl(config('ai.embedding_base_url'));
         $this->apiKey = config('ai.embedding_api_key');
         $this->model = (string) config('ai.embedding_model', 'gemini/gemini-embedding-2');
         $this->dimension = (int) config('ai.embedding_dimension', 768);
@@ -40,13 +41,7 @@ class EmbeddingService
      */
     public static function normalizeBaseUrl(string $url): string
     {
-        $url = rtrim(trim($url), '/');
-
-        if ($url === '') {
-            return '';
-        }
-
-        return str_ends_with($url, '/v1') ? $url : $url.'/v1';
+        return AiGateway::normalizeBaseUrl($url);
     }
 
     public function isConfigured(): bool

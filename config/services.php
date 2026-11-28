@@ -67,6 +67,9 @@ return [
     'groq' => [
         'api_key' => env('GROQ_API_KEY'),
         'whisper_model' => env('GROQ_WHISPER_MODEL', 'whisper-large-v3'),
+        // Gateway ai.sinau-app.my.id belum punya kredensial STT
+        // ("No credentials for provider: groq"), jadi default tetap Groq langsung.
+        'transcription_url' => env('STT_TRANSCRIPTION_URL', 'https://api.groq.com/openai/v1/audio/transcriptions'),
     ],
 
     'stt' => [

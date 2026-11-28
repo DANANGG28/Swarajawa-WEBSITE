@@ -116,7 +116,7 @@ class SttService
                 'Authorization' => 'Bearer ' . config('services.groq.api_key'),
             ])->timeout(30)->attach(
                 'file', fopen($filePath, 'r'), $fileName
-            )->post('https://api.groq.com/openai/v1/audio/transcriptions', [
+            )->post(config('services.groq.transcription_url', 'https://api.groq.com/openai/v1/audio/transcriptions'), [
                 'model' => config('services.groq.whisper_model', 'whisper-large-v3'),
                 'language' => $groqLang,
                 'temperature' => 0,
