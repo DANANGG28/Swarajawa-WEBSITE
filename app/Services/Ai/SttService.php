@@ -90,6 +90,7 @@ class SttService
             $res = $this->transcribeWithGroq($audio, $languageCode, $mockTranscript);
             if (($res['success'] ?? false) === true) {
                 unset($res['success']);
+
                 return $res;
             }
             $lastError = $res['error'] ?? null;
@@ -113,7 +114,7 @@ class SttService
         $groqLang = ($languageCode === 'jav' || $languageCode === 'jw') ? 'jv' : $languageCode;
         try {
             $response = Http::withHeaders([
-                'Authorization' => 'Bearer ' . config('services.groq.api_key'),
+                'Authorization' => 'Bearer '.config('services.groq.api_key'),
             ])->timeout(30)->attach(
                 'file', fopen($filePath, 'r'), $fileName
             )->post(config('services.groq.transcription_url', 'https://api.groq.com/openai/v1/audio/transcriptions'), [
@@ -125,9 +126,10 @@ class SttService
 
             if ($response->failed()) {
                 Log::warning('Groq Whisper STT gagal', ['status' => $response->status(), 'body' => $response->body()]);
+
                 return [
                     'success' => false,
-                    'error' => 'Groq Whisper gagal: ' . $response->status(),
+                    'error' => 'Groq Whisper gagal: '.$response->status(),
                 ];
             }
 
@@ -145,6 +147,7 @@ class SttService
             ];
         } catch (\Throwable $e) {
             Log::warning('Groq Whisper STT exception', ['message' => $e->getMessage()]);
+
             return [
                 'success' => false,
                 'error' => $e->getMessage(),
@@ -174,7 +177,8 @@ class SttService
 
             if ($response->failed()) {
                 Log::warning('ElevenLabs STT gagal', ['status' => $response->status()]);
-                return $this->mock($languageCode, $mockTranscript, 'ElevenLabs STT gagal: ' . $response->status());
+
+                return $this->mock($languageCode, $mockTranscript, 'ElevenLabs STT gagal: '.$response->status());
             }
 
             $data = $response->json();
@@ -190,6 +194,7 @@ class SttService
             ];
         } catch (\Throwable $e) {
             Log::warning('ElevenLabs STT exception', ['message' => $e->getMessage()]);
+
             return $this->mock($languageCode, $mockTranscript, $e->getMessage());
         }
     }
