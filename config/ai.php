@@ -23,10 +23,10 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Vector Embedding Model (Google text-embedding-004)
+    | Vector Embedding Model (Google gemini-embedding-2)
     |--------------------------------------------------------------------------
     */
-    'embedding_model' => env('AI_EMBEDDING_MODEL', 'text-embedding-004'),
+    'embedding_model' => env('AI_EMBEDDING_MODEL', 'gemini-embedding-2'),
 
     'embedding_dimension' => (int) env('AI_EMBEDDING_DIMENSION', 768),
 

@@ -22,7 +22,7 @@ class EmbeddingService
     {
         $this->baseUrl = rtrim((string) config('ai.embedding_base_url', 'https://generativelanguage.googleapis.com/v1beta'), '/');
         $this->apiKey = config('ai.gemini_api_key');
-        $this->model = (string) config('ai.embedding_model', 'text-embedding-004');
+        $this->model = (string) config('ai.embedding_model', 'gemini-embedding-2');
         $this->dimension = (int) config('ai.embedding_dimension', 768);
         $this->timeout = (int) config('ai.timeout', 30);
     }
@@ -51,6 +51,7 @@ class EmbeddingService
                             ['text' => $text],
                         ],
                     ],
+                    'output_dimensionality' => $this->dimension,
                 ]);
 
             if ($response->successful()) {
@@ -99,6 +100,7 @@ class EmbeddingService
                             ['text' => trim($text)],
                         ],
                     ],
+                    'output_dimensionality' => $this->dimension,
                 ];
             }
 

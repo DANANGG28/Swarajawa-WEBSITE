@@ -20,7 +20,7 @@ class EmbedKorpusCommand extends Command
      *
      * @var string
      */
-    protected $description = 'Generate and store vector embeddings for korpus records using Google text-embedding-004';
+    protected $description = 'Generate and store vector embeddings for korpus records using Google gemini-embedding-2';
 
     /**
      * Execute the console command.
