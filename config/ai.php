@@ -22,6 +22,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Model khusus feedback latihan ngomong
+    |--------------------------------------------------------------------------
+    |
+    | `gemini-3.8-flash` mengaktifkan reasoning token yang menambah ~2.8 detik.
+    | Varian `-low` mematikan itu: p50 3.0s vs 5.8s, akurasi setara pada uji
+    | koreksi teks Jawa. Model chat utama tidak diubah.
+    |
+    */
+    'feedback_model' => env('AI_FEEDBACK_MODEL', 'ag/gemini-3.8-flash-low'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Vector Embedding (gateway OpenAI-compatible, POST /v1/embeddings)
     |--------------------------------------------------------------------------
     |

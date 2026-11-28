@@ -14,6 +14,7 @@ use App\Services\ProgresService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+
 /**
  * Dua fitur speaking practice (setup-tts-stt-live.md):
  *
@@ -133,7 +134,7 @@ class SpeakingExerciseController extends Controller
                 .'kalimat referensi, beri pujian singkat saja tanpa mengarang kekurangan. '
                 .'Balas hanya teks feedback-nya saja, tanpa pembuka atau penutup tambahan.';
 
-            $feedback = $this->rag->askDirect($prompt)
+            $feedback = $this->rag->askDirect($prompt, 0.4, config('ai.feedback_model'), ['max_tokens' => 120])
                 ?? 'Maaf, saran belum bisa dibuat saat ini. Silakan coba lagi.';
 
             $tts = $this->tts->synthesize($feedback, config('services.edge_tts.voice_feedback'));
@@ -189,9 +190,9 @@ class SpeakingExerciseController extends Controller
                 'audio_url' => $tts['audio_url'] ?? null,
             ]);
         } catch (\Throwable $e) {
-            Log::error('Voice Tutor interact error: ' . $e->getMessage());
+            Log::error('Voice Tutor interact error: '.$e->getMessage());
 
-            return response()->json(['message' => 'Gagal memproses percakapan: ' . $e->getMessage()], 500);
+            return response()->json(['message' => 'Gagal memproses percakapan: '.$e->getMessage()], 500);
         }
     }
 

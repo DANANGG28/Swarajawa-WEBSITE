@@ -15,11 +15,11 @@ use App\Services\Ai\RagService;
 use App\Services\Ai\StsService;
 use App\Services\Ai\SttService;
 use App\Services\Ai\TtsService;
+use App\Services\Ai\VoiceTutorService;
 use App\Services\GamificationService;
 use App\Services\JawabanService;
 use App\Services\ProgresService;
 use App\Services\QuizScoringService;
-use App\Services\Ai\VoiceTutorService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -267,7 +267,7 @@ class KuisSesiController extends Controller
                 .'kalimat referensi, beri pujian singkat saja tanpa mengarang kekurangan. '
                 .'Balas hanya teks feedback-nya saja, tanpa pembuka atau penutup tambahan.';
 
-            $feedback = $this->rag->askDirect($prompt)
+            $feedback = $this->rag->askDirect($prompt, 0.4, config('ai.feedback_model'), ['max_tokens' => 120])
                 ?? 'Maaf, saran belum bisa dibuat saat ini. Silakan coba lagi.';
 
             $tts = $this->tts->synthesize($feedback, config('services.edge_tts.voice_feedback'));
@@ -333,9 +333,9 @@ class KuisSesiController extends Controller
                 'audio_url' => $tts['audio_url'] ?? null,
             ]);
         } catch (\Throwable $e) {
-            Log::error('Web Voice Tutor interact error: ' . $e->getMessage());
+            Log::error('Web Voice Tutor interact error: '.$e->getMessage());
 
-            return response()->json(['message' => 'Gagal memproses percakapan: ' . $e->getMessage()], 500);
+            return response()->json(['message' => 'Gagal memproses percakapan: '.$e->getMessage()], 500);
         }
     }
 

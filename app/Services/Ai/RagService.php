@@ -306,20 +306,32 @@ class RagService
      * tidak cocok dengan guardrail chatbot bebas — prompt-nya bisa salah
      * ditolak bila dilewatkan jalur `ask()` (lihat setup-tts-stt-live.md §6).
      */
-    public function askDirect(string $prompt, float $temperature = 0.4): ?string
+    /**
+     * @param  array<string, mixed>  $options  Opsi tambahan untuk gateway (mis. `max_tokens`).
+     */
+    public function askDirect(string $prompt, float $temperature = 0.4, ?string $model = null, array $options = []): ?string
     {
         return $this->chat([
             ['role' => 'system', 'content' => $this->feedbackSystemPrompt()],
             ['role' => 'user', 'content' => $prompt],
-        ], $temperature);
+        ], $temperature, $model, $options);
     }
 
     /**
      * @param  array<int, array{role: string, content: string}>  $messages
      */
-    private function chat(array $messages, float $temperature = 0.2): ?string
+    /**
+     * @param  array<string, mixed>  $options
+     */
+    private function chat(array $messages, float $temperature = 0.2, ?string $model = null, array $options = []): ?string
     {
-        return $this->chatClient->complete($messages, ['temperature' => $temperature]);
+        $options = ['temperature' => $temperature] + $options;
+
+        if ($model !== null && $model !== '') {
+            $options['model'] = $model;
+        }
+
+        return $this->chatClient->complete($messages, $options);
     }
 
     private function feedbackSystemPrompt(): string
