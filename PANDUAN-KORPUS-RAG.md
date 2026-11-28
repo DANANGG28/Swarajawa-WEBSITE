@@ -15,7 +15,7 @@ Codebase RAG sudah ada dan JANGAN dibuat ulang dari nol:
 
 ## Keputusan Arsitektur (SUDAH FINAL — jangan diubah tanpa konfirmasi user)
 
-**Korpus disimpan di tabel `korpus` PostgreSQL dengan kolom vektor `embedding` (pgvector).** Retrieval semantik memakai kemiripan kosinus `gemini/gemini-embedding-2` lewat gateway OpenAI-compatible; retrieval kata kunci + sinonim tetap dipakai sebagai fallback saat API embedding tidak tersedia atau tidak ada baris ber-embedding.
+**Korpus disimpan di tabel `korpus` PostgreSQL dengan kolom vektor `embedding` (pgvector).** Retrieval semantik memakai kemiripan kosinus `gemini/gemini-embedding-2` lewat gateway `https://ai.sinau-app.my.id/v1`; retrieval kata kunci + sinonim tetap dipakai sebagai fallback saat API embedding tidak tersedia atau tidak ada baris ber-embedding.
 
 - Lokasi data mentah tetap file JSON di `storage/app/corpus/`, di-seed oleh `KorpusSeeder`.
 - Vektor diisi oleh `php artisan korpus:embed` (`--force` untuk menimpa yang lama).
