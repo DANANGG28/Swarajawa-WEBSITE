@@ -121,7 +121,7 @@ class SttService
                 'model' => config('services.groq.whisper_model', 'whisper-large-v3'),
                 'language' => $groqLang,
                 'temperature' => 0,
-                'response_format' => 'json',
+                'response_format' => 'verbose_json',
             ]);
 
             if ($response->failed()) {
@@ -142,7 +142,7 @@ class SttService
                 'language' => $languageCode,
                 'transcript' => $text,
                 'text' => $text,
-                'confidence' => 0.95,
+                'confidence' => $this->confidenceFromSegments($data['segments'] ?? null),
                 'error' => null,
             ];
         } catch (\Throwable $e) {
@@ -153,6 +153,37 @@ class SttService
                 'error' => $e->getMessage(),
             ];
         }
+    }
+
+    /**
+     * Keyakinan transkripsi dari `avg_logprob` Whisper.
+     *
+     * Groq tidak mengirim field `confidence`; nilai tetap seperti 0.95 adalah
+     * karangan. `avg_logprob` adalah log-probabilitas rata-rata per token,
+     * dipetakan ke 0..1 lewat exp() lalu dirata-rata berbobot durasi segmen.
+     */
+    private function confidenceFromSegments(mixed $segments): ?float
+    {
+        if (! is_array($segments) || $segments === []) {
+            return null;
+        }
+
+        $weighted = 0.0;
+        $totalWeight = 0.0;
+
+        foreach ($segments as $segment) {
+            if (! is_array($segment) || ! isset($segment['avg_logprob'])) {
+                return null;
+            }
+
+            $weight = max(0.0, (float) ($segment['duration'] ?? 0.0));
+            $weight = $weight > 0.0 ? $weight : 1.0;
+
+            $weighted += exp((float) $segment['avg_logprob']) * $weight;
+            $totalWeight += $weight;
+        }
+
+        return $totalWeight > 0.0 ? round($weighted / $totalWeight, 4) : null;
     }
 
     /**
