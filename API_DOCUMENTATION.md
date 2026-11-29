@@ -451,6 +451,39 @@ Menampilkan 50 siswa dengan perolehan EXP tertinggi.
 
 ---
 
+### 5.3 Sertifikat Penyelesaian Kuis Topik (PDF)
+Siswa yang seluruh soal di semua unit pada suatu topik telah lulus (`skor_tertinggi >= 70`) dan telah melengkapi data `NIS` serta `Kelas` berhak mengunduh sertifikat resmi **SINAU APP** dalam format **PDF (A4 Landscape)** yang dibuat langsung oleh server secara *in-memory* (tanpa penumpukan file di server).
+
+1. **Daftar Topik & Status Sertifikat:** `GET /topik` (menyertakan objek `sertifikat`: `status` = `'unlocked' | 'profile_incomplete' | 'locked'`, `eligible`, `sudah_terbit`, `nomor_sertifikat`, `download_url`).
+2. **Daftar Sertifikat Diraih:** `GET /sertifikat` (`Authorization: Bearer <token>`).
+3. **Metadata Sertifikat Topik:** `GET /topik/{topikId}/sertifikat` (`200 OK` jika siap, `403 Forbidden` jika kuis belum tuntas, `422 Unprocessable Content` jika NIS/Kelas belum lengkap).
+4. **Unduh Binary PDF Sertifikat:** `GET /topik/{topikId}/sertifikat/download` (`Content-Type: application/pdf`, nama file unik per nomor sertifikat & topik).
+
+**Contoh Respon Sukses `GET /topik/{topikId}/sertifikat` (200 OK):**
+```json
+{
+  "data": {
+    "id": 1,
+    "topik_id": 1,
+    "nomor_sertifikat": "SINAU/2026/T01/00001",
+    "kode_verifikasi": "9d8a2a71-3d12-4a45-8b10-1f2e3d4c5b6a",
+    "nama_siswa": "Siti Rahayu",
+    "nis": "20260001",
+    "kelas": "7A",
+    "nama_topik": "Basa Saben Dina",
+    "urutan_topik": 1,
+    "total_unit": 2,
+    "total_soal": 10,
+    "rata_skor": 92,
+    "diterbitkan_pada": "2026-11-28T10:30:00+00:00",
+    "penerbit": "SINAU APP",
+    "download_url": "http://localhost:8000/api/topik/1/sertifikat/download"
+  }
+}
+```
+
+---
+
 ## 6. AI Asisten Belajar (RAG Chatbot)
 
 Chatbot edukasi khusus Bahasa & Budaya Jawa dengan guardrail korpus lokal.
@@ -666,6 +699,26 @@ Future<Map<String, dynamic>> submitJawaban({
     },
   );
   return response.data;
+}
+```
+
+### 8.4 Mengunduh Sertifikat PDF Topik di Flutter (`Dio`)
+```dart
+import 'dart:typed_data';
+import 'package:dio/dio.dart';
+
+Future<Uint8List> downloadSertifikatPdf({required int topikId}) async {
+  final response = await apiClient.dio.get<List<int>>(
+    '/topik/$topikId/sertifikat/download',
+    options: Options(
+      responseType: ResponseType.bytes,
+      headers: {'Accept': 'application/pdf'},
+    ),
+  );
+
+  // Simpan hanya saat user memilih Save/Share atau buka langsung dari memori
+  // memakai filename dari header Content-Disposition agar file tidak menumpuk.
+  return Uint8List.fromList(response.data!);
 }
 ```
 

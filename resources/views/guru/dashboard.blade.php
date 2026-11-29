@@ -151,6 +151,7 @@
                             <th class="px-5 py-3">EXP</th>
                             <th class="px-5 py-3">Streak</th>
                             <th class="px-5 py-3">Aktivitas Terakhir</th>
+                            <th class="px-5 py-3 text-center">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100 font-body text-body">
@@ -176,10 +177,17 @@
                                 <td class="px-5 py-3.5 font-heading font-extrabold text-primary-700">{{ number_format($s->exp?->total_exp ?? 0) }}</td>
                                 <td class="px-5 py-3.5 font-semibold text-orange-500">{{ $s->strek?->current_streak ?? 0 }} hari</td>
                                 <td class="px-5 py-3.5 text-on-surface-variant">{{ $s->strek?->last_activity_date?->translatedFormat('d M Y') ?? '-' }}</td>
+                                <td class="px-5 py-3.5 text-center">
+                                    <a href="{{ route('guru.siswa.progres', $s->id) }}"
+                                       class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-primary-50 hover:bg-primary-600 text-primary-700 hover:text-white font-body text-xs font-bold transition-all border border-primary-200 hover:border-primary-600 shadow-xs group">
+                                        <span class="material-symbols-outlined text-[16px] group-hover:scale-110 transition-transform">monitoring</span>
+                                        <span>Lihat Progres</span>
+                                    </a>
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="px-5 py-12 text-center text-gray-500 font-body text-body">
+                                <td colspan="8" class="px-5 py-12 text-center text-gray-500 font-body text-body">
                                     Belum ada siswa yang diampu. Hubungi superadmin untuk mengatur kelas/mapel.
                                 </td>
                             </tr>
