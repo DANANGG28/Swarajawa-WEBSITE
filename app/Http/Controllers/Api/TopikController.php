@@ -11,6 +11,7 @@ use App\Models\Soal;
 use App\Models\Topik;
 use App\Services\ProgresService;
 use App\Services\QuizScoringService;
+use App\Services\TopikCompletionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -19,7 +20,10 @@ use Illuminate\Http\Request;
  */
 class TopikController extends Controller
 {
-    public function __construct(private readonly ProgresService $progres) {}
+    public function __construct(
+        private readonly ProgresService $progres,
+        private readonly TopikCompletionService $topikCompletion,
+    ) {}
 
     /**
      * Daftar topik beserta ringkasan progres (untuk kartu pilih-topik).
@@ -32,52 +36,9 @@ class TopikController extends Controller
             $this->progres->initialize($siswa);
         }
 
-        $lulusIds = JawabanSiswa::query()
-            ->where('siswa_id', $siswa->id)
-            ->where('skor_tertinggi', '>=', QuizScoringService::PASS_THRESHOLD)
-            ->pluck('soal_id');
-
-        $topikList = Topik::query()->with('units')->orderBy('urutan')->get();
-
-        $allUnitIds = $topikList->pluck('units')->collapse()->pluck('id')->unique()->values();
-        $soalByUnit = Soal::query()
-            ->whereIn('level_materi_id', $allUnitIds)
-            ->get(['id', 'level_materi_id'])
-            ->groupBy('level_materi_id');
-        $unitSelesaiIds = ProgresSiswa::query()
-            ->where('siswa_id', $siswa->id)
-            ->where('status', ProgresSiswa::STATUS_SELESAI)
-            ->whereIn('level_materi_id', $allUnitIds)
-            ->pluck('level_materi_id');
-
-        $data = $topikList->map(function (Topik $topik) use ($lulusIds, $soalByUnit, $unitSelesaiIds): array {
-            $unitIds = $topik->units->pluck('id');
-            $soalIds = $unitIds->flatMap(fn ($unitId) => ($soalByUnit->get($unitId) ?? collect())->pluck('id'));
-            $totalSoal = $soalIds->count();
-            $lulus = $lulusIds->intersect($soalIds)->count();
-            $persen = $totalSoal > 0 ? (int) round(($lulus / $totalSoal) * 100) : 0;
-
-            $unitSelesai = $unitIds->intersect($unitSelesaiIds)->count();
-
-            $status = ($totalSoal > 0 && $lulus >= $totalSoal)
-                ? 'selesai'
-                : ($lulus > 0 ? 'berjalan' : 'anyar');
-
-            return [
-                'id' => $topik->id,
-                'nama' => $topik->nama,
-                'deskripsi' => $topik->deskripsi,
-                'urutan' => (int) $topik->urutan,
-                'total_unit' => $unitIds->count(),
-                'unit_selesai' => $unitSelesai,
-                'total_soal' => $totalSoal,
-                'lulus_count' => $lulus,
-                'persen' => $persen,
-                'status' => $status,
-            ];
-        })->values();
-
-        return response()->json(['data' => $data]);
+        return response()->json([
+            'data' => $this->topikCompletion->evaluateAllForSiswa($siswa),
+        ]);
     }
 
     /**
@@ -176,6 +137,8 @@ class TopikController extends Controller
             ];
         });
 
+        $sertifikat = $this->topikCompletion->evaluateForSiswa($siswa, $topik)['sertifikat'];
+
         return response()->json([
             'data' => [
                 'topik' => [
@@ -184,6 +147,7 @@ class TopikController extends Controller
                     'deskripsi' => $topik->deskripsi,
                     'urutan' => (int) $topik->urutan,
                 ],
+                'sertifikat' => $sertifikat,
                 'units' => $unitData,
             ],
         ]);

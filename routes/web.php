@@ -4,6 +4,7 @@ use App\Http\Controllers\Web\AuthWebController;
 use App\Http\Controllers\Web\GuruWebController;
 use App\Http\Controllers\Web\HomeController;
 use App\Http\Controllers\Web\KuisSesiController;
+use App\Http\Controllers\Web\SertifikatWebController;
 use App\Http\Controllers\Web\SuperadminWebController;
 use Dedoc\Scramble\Scramble;
 use Illuminate\Support\Facades\Route;
@@ -19,6 +20,8 @@ Route::get('/dashboard', [HomeController::class, 'index']);
 Route::middleware('web.auth:siswa')->group(function () {
     Route::get('/pilih-topik', [HomeController::class, 'topik'])->name('siswa.topik');
     Route::get('/pilih-topik/{topik}', [HomeController::class, 'topikPilih'])->name('siswa.topik.pilih');
+    Route::get('/pilih-topik/{topik}/sertifikat', [SertifikatWebController::class, 'show'])->name('siswa.topik.sertifikat');
+    Route::get('/pilih-topik/{topik}/sertifikat/download', [SertifikatWebController::class, 'download'])->name('siswa.topik.sertifikat.download');
 
     Route::get('/papan-skor', [HomeController::class, 'papanSkor'])->name('siswa.papan-skor');
     Route::get('/asisten-ai', fn () => view('asisten-ai'))->name('siswa.asisten');
@@ -26,6 +29,8 @@ Route::middleware('web.auth:siswa')->group(function () {
     Route::get('/profil/data', [HomeController::class, 'dataProfil'])->name('siswa.profil.data');
     Route::put('/profil/data', [HomeController::class, 'dataProfilUpdate'])->name('siswa.profil.update');
 });
+
+Route::get('/verifikasi-sertifikat', [SertifikatWebController::class, 'cekForm'])->name('sertifikat.cek');
 
 /*
 |--------------------------------------------------------------------------
@@ -85,6 +90,7 @@ Route::middleware('web.auth:siswa')->prefix('kuis')->group(function () {
 */
 Route::middleware('web.auth:guru')->prefix('guru')->name('guru.')->group(function () {
     Route::get('/dashboard', [GuruWebController::class, 'dashboard'])->name('dashboard');
+    Route::get('/siswa/{siswa}/progres', [GuruWebController::class, 'detailProgresSiswa'])->name('siswa.progres');
 
     Route::get('/topik', [GuruWebController::class, 'topik'])->name('topik');
     Route::get('/topik/tambah', [GuruWebController::class, 'topikCreate'])->name('topik.create');

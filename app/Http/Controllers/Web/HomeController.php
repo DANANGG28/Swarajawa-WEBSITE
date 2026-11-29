@@ -18,6 +18,7 @@ use App\Services\BadgeService;
 use App\Services\GamificationService;
 use App\Services\ProgresService;
 use App\Services\QuizScoringService;
+use App\Services\TopikCompletionService;
 use App\Support\AuthContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -31,6 +32,7 @@ class HomeController extends Controller
         private readonly GamificationService $gamification,
         private readonly ProgresService $progres,
         private readonly BadgeService $badges,
+        private readonly TopikCompletionService $topikCompletion,
     ) {}
 
     /**
@@ -312,47 +314,9 @@ class HomeController extends Controller
             $this->progres->initialize($siswa);
         }
 
-        $topikList = Topik::query()->with('units')->orderBy('urutan')->get();
-
-        $lulusIds = JawabanSiswa::where('siswa_id', $siswa->id)
-            ->where('skor_tertinggi', '>=', QuizScoringService::PASS_THRESHOLD)
-            ->pluck('soal_id');
-
-        $allUnitIds = $topikList->pluck('units')->collapse()->pluck('id')->unique()->values();
-        $soalByUnit = Soal::whereIn('level_materi_id', $allUnitIds)
-            ->get(['id', 'level_materi_id'])
-            ->groupBy('level_materi_id');
-        $unitSelesaiIds = ProgresSiswa::where('siswa_id', $siswa->id)
-            ->where('status', ProgresSiswa::STATUS_SELESAI)
-            ->whereIn('level_materi_id', $allUnitIds)
-            ->pluck('level_materi_id');
-
-        $topikCards = $topikList->map(function (Topik $topik) use ($lulusIds, $soalByUnit, $unitSelesaiIds) {
-            $unitIds = $topik->units->pluck('id');
-            $soalIds = $unitIds->flatMap(fn ($unitId) => ($soalByUnit->get($unitId) ?? collect())->pluck('id'));
-            $totalSoal = $soalIds->count();
-            $lulus = $lulusIds->intersect($soalIds)->count();
-            $persen = $totalSoal > 0 ? (int) round(($lulus / $totalSoal) * 100) : 0;
-
-            $unitSelesai = $unitIds->intersect($unitSelesaiIds)->count();
-
-            $status = ($totalSoal > 0 && $lulus >= $totalSoal)
-                ? 'selesai'
-                : ($lulus > 0 ? 'berjalan' : 'anyar');
-
-            return (object) [
-                'id' => $topik->id,
-                'nama' => $topik->nama,
-                'deskripsi' => $topik->deskripsi,
-                'urutan' => $topik->urutan,
-                'total_unit' => $unitIds->count(),
-                'unit_selesai' => $unitSelesai,
-                'total_soal' => $totalSoal,
-                'lulus_count' => $lulus,
-                'persen' => $persen,
-                'status' => $status,
-            ];
-        });
+        $topikCards = $this->topikCompletion
+            ->evaluateAllForSiswa($siswa)
+            ->map(fn (array $item): object => (object) $item);
 
         $defaultId = 0;
         $berjalan = $topikCards->firstWhere('status', 'berjalan');

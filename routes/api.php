@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\LevelMateriController;
 use App\Http\Controllers\Api\MateriController;
 use App\Http\Controllers\Api\ProfilController;
 use App\Http\Controllers\Api\ProgresController;
+use App\Http\Controllers\Api\SertifikatController;
 use App\Http\Controllers\Api\SiswaController;
 use App\Http\Controllers\Api\SoalController;
 use App\Http\Controllers\Api\SpeakingExerciseController;
@@ -48,6 +49,9 @@ Route::middleware('auth.any')->group(function () {
 
         Route::get('topik', [TopikController::class, 'index']);
         Route::get('topik/{topik}', [TopikController::class, 'show']);
+        Route::get('topik/{topik}/sertifikat', [SertifikatController::class, 'show']);
+        Route::get('topik/{topik}/sertifikat/download', [SertifikatController::class, 'download']);
+        Route::get('sertifikat', [SertifikatController::class, 'index']);
 
         Route::post('kuis/jawab', [KuisController::class, 'jawab']);
         Route::post('kuis/selesai', [KuisController::class, 'selesai']);

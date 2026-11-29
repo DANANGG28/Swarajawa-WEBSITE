@@ -27,4 +27,9 @@ class Topik extends Model
     {
         return $this->units();
     }
+
+    public function sertifikat(): HasMany
+    {
+        return $this->hasMany(SertifikatSiswa::class, 'topik_id');
+    }
 }

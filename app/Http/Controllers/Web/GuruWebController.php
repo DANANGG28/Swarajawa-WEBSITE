@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\Guru;
+use App\Models\JawabanSiswa;
 use App\Models\LevelMateri;
 use App\Models\Pembahasan;
 use App\Models\ProgresSiswa;
@@ -12,6 +13,8 @@ use App\Models\Soal;
 use App\Models\Topik;
 use App\Rules\UniqueCaseInsensitive;
 use App\Services\Aksara\AksaraJawaConverterService;
+use App\Services\ProgresService;
+use App\Services\QuizScoringService;
 use App\Services\TtsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -56,6 +59,164 @@ class GuruWebController extends Controller
             'siswa' => $siswa,
             'kelasList' => $kelasList,
             'totalLevel' => $totalLevel,
+        ]);
+    }
+
+    /**
+     * FR-11: Rincian progres belajar siswa pada kelas/mapel yang diampu guru.
+     */
+    public function detailProgresSiswa(Siswa $siswa): View
+    {
+        $guru = $this->guru();
+
+        // Verifikasi bahwa siswa termasuk dalam kelas/mapel yang diampu oleh guru ini
+        $pivotList = $guru->siswa()
+            ->withPivot(['kelas', 'mata_pelajaran'])
+            ->where('siswa.id', $siswa->id)
+            ->get();
+
+        if ($pivotList->isEmpty()) {
+            abort(403, 'Anda tidak memiliki wewenang untuk melihat progres siswa ini.');
+        }
+
+        $siswa->load(['exp', 'strek']);
+
+        // Inisialisasi progres jika belum ada data progres
+        if ($siswa->progres()->count() === 0) {
+            app(ProgresService::class)->initialize($siswa);
+        }
+
+        $topikList = Topik::with(['units' => function ($q) {
+            $q->orderBy('urutan')->withCount(['soal', 'pembahasan']);
+        }])->orderBy('urutan')->get();
+
+        $allLevels = LevelMateri::with('topik')->orderBy('urutan')->withCount(['soal', 'pembahasan'])->get();
+        $totalLevel = $allLevels->count();
+
+        $progresByLevel = ProgresSiswa::where('siswa_id', $siswa->id)->get()->keyBy('level_materi_id');
+
+        $soalLevelMap = Soal::whereIn('level_materi_id', $allLevels->pluck('id'))->pluck('level_materi_id', 'id');
+        $semuaJawaban = JawabanSiswa::where('siswa_id', $siswa->id)->get();
+        $jawabanByLevel = $semuaJawaban->groupBy(fn (JawabanSiswa $j) => $soalLevelMap[$j->soal_id] ?? null);
+
+        $totalLevelSelesai = 0;
+        $totalLevelBerjalan = 0;
+        $totalLevelTerkunci = 0;
+
+        $levelsData = $allLevels->map(function (LevelMateri $level) use (
+            $progresByLevel,
+            $jawabanByLevel,
+            &$totalLevelSelesai,
+            &$totalLevelBerjalan,
+            &$totalLevelTerkunci
+        ) {
+            $progres = $progresByLevel[$level->id] ?? null;
+            $status = $progres?->status ?? ProgresSiswa::STATUS_TERKUNCI;
+
+            if ($status === ProgresSiswa::STATUS_SELESAI) {
+                $totalLevelSelesai++;
+            } elseif ($status === ProgresSiswa::STATUS_BERJALAN) {
+                $totalLevelBerjalan++;
+            } else {
+                $totalLevelTerkunci++;
+            }
+
+            $jawabanLevel = $jawabanByLevel->get($level->id) ?? collect();
+            $lulusCount = $jawabanLevel->where('skor_tertinggi', '>=', QuizScoringService::PASS_THRESHOLD)->count();
+            $totalSoal = $level->soal_count;
+            $persen = $totalSoal > 0 ? (int) round(($lulusCount / $totalSoal) * 100) : 0;
+            $rataSkor = $jawabanLevel->count() > 0 ? (int) round($jawabanLevel->avg('skor_tertinggi')) : 0;
+
+            return (object) [
+                'id' => $level->id,
+                'topik_id' => $level->topik_id,
+                'urutan' => $level->urutan,
+                'nama_materi' => $level->nama_materi,
+                'deskripsi' => $level->deskripsi,
+                'reward_exp' => $level->reward_exp,
+                'total_soal' => $totalSoal,
+                'pembahasan_count' => $level->pembahasan_count,
+                'lulus_count' => $lulusCount,
+                'persen' => $persen,
+                'rata_skor' => $rataSkor,
+                'status' => $status,
+                'tanggal_selesai' => $progres?->tanggal_selesai,
+            ];
+        })->keyBy('id');
+
+        $persenSelesai = $totalLevel > 0 ? (int) round(($totalLevelSelesai / $totalLevel) * 100) : 0;
+        $rataRataSkorTotal = $semuaJawaban->count() > 0 ? (int) round($semuaJawaban->avg('skor_tertinggi')) : 0;
+        $totalSoalDikerjakan = $semuaJawaban->count();
+        $totalSoalLulus = $semuaJawaban->where('skor_tertinggi', '>=', QuizScoringService::PASS_THRESHOLD)->count();
+        $totalSemuaSoal = (int) $allLevels->sum('soal_count');
+        $persenPekerjaanSoal = $totalSemuaSoal > 0
+            ? (int) min(100, round(($totalSoalLulus / $totalSemuaSoal) * 100))
+            : ($totalLevel > 0 ? (int) round(($totalLevelSelesai / $totalLevel) * 100) : 0);
+
+        // Data Grafik Kotak-Kotak Bertingkat Naik Menuju 100%
+        $stairSteps = [];
+        $cumSoalLulus = 0;
+        $cumTotalSoal = 0;
+
+        foreach ($allLevels as $idx => $lvl) {
+            $i = $idx + 1;
+            $lvlData = $levelsData[$lvl->id] ?? null;
+            $status = $lvlData?->status ?? ProgresSiswa::STATUS_TERKUNCI;
+            $lulusLvl = $lvlData?->lulus_count ?? 0;
+            $soalLvl = $lvlData?->total_soal ?? 0;
+
+            $cumSoalLulus += $lulusLvl;
+            $cumTotalSoal += $soalLvl;
+
+            if ($totalSemuaSoal > 0) {
+                $targetPct = (int) round(($cumTotalSoal / $totalSemuaSoal) * 100);
+                $actualPct = (int) min(100, round(($cumSoalLulus / $totalSemuaSoal) * 100));
+            } else {
+                $targetPct = (int) round(($i / max(1, $totalLevel)) * 100);
+                $actualPct = (int) round(($totalLevelSelesai / max(1, $totalLevel)) * 100);
+            }
+
+            if ($i === $totalLevel) {
+                $targetPct = 100;
+            }
+
+            $stairSteps[] = [
+                'urutan' => $lvl->urutan,
+                'nama' => $lvl->nama_materi,
+                'status' => $status,
+                'total_soal' => $soalLvl,
+                'lulus_soal' => $lulusLvl,
+                'target_pct' => max(18, $targetPct),
+                'target_display_pct' => $targetPct,
+                'actual_pct' => $actualPct,
+                'level_pct' => $lvlData?->persen ?? 0,
+            ];
+        }
+
+        $kelasList = $pivotList->pluck('pivot.kelas')->filter()->unique()->implode(', ');
+        $mapelList = $pivotList->pluck('pivot.mata_pelajaran')->filter()->unique()->implode(', ');
+
+        return view('guru.detail-progres-siswa', [
+            'judul' => 'Detail Progres Siswa',
+            'subjudul' => 'Pemantauan grafik capaian pembelajaran siswa',
+            'role' => 'guru',
+            'active' => 'dashboard',
+            'siswa' => $siswa,
+            'kelasList' => $kelasList,
+            'mapelList' => $mapelList,
+            'totalLevel' => $totalLevel,
+            'totalLevelSelesai' => $totalLevelSelesai,
+            'totalLevelBerjalan' => $totalLevelBerjalan,
+            'totalLevelTerkunci' => $totalLevelTerkunci,
+            'persenSelesai' => $persenSelesai,
+            'rataRataSkorTotal' => $rataRataSkorTotal,
+            'totalSoalDikerjakan' => $totalSoalDikerjakan,
+            'totalSoalLulus' => $totalSoalLulus,
+            'totalSemuaSoal' => $totalSemuaSoal,
+            'persenPekerjaanSoal' => $persenPekerjaanSoal,
+            'stairSteps' => $stairSteps,
+            'topikList' => $topikList,
+            'levelsData' => $levelsData,
         ]);
     }
 

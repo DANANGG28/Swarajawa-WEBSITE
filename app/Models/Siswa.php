@@ -125,4 +125,9 @@ class Siswa extends Authenticatable
     {
         return $this->hasMany(JawabanSiswa::class, 'siswa_id');
     }
+
+    public function sertifikat(): HasMany
+    {
+        return $this->hasMany(SertifikatSiswa::class, 'siswa_id');
+    }
 }
