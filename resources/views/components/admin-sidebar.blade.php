@@ -6,6 +6,7 @@
             ['key' => 'dashboard', 'label' => 'Dashboard', 'ikon' => 'dashboard', 'url' => route('superadmin.dashboard'), 'alias' => []],
             ['key' => 'guru', 'label' => 'Pengelola', 'ikon' => 'supervisor_account', 'url' => route('superadmin.guru'), 'alias' => []],
             ['key' => 'siswa', 'label' => 'Akun Siswa', 'ikon' => 'groups', 'url' => route('superadmin.siswa'), 'alias' => []],
+            ['key' => 'kelas', 'label' => 'Kelas', 'ikon' => 'school', 'url' => route('superadmin.kelas'), 'alias' => []],
             ['key' => 'topik', 'label' => 'Topik', 'ikon' => 'topic', 'url' => route('superadmin.topik'), 'alias' => ['level-materi', 'soal', 'pembahasan']],
             ['key' => 'dokumentasi-api', 'label' => 'Dokumentasi API', 'ikon' => 'api', 'url' => route('superadmin.dokumentasi-api'), 'alias' => []],
         ]

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Models\Guru;
 use App\Models\JawabanSiswa;
+use App\Models\Kelas;
 use App\Models\LevelMateri;
 use App\Models\Pembahasan;
 use App\Models\ProgresSiswa;
@@ -39,7 +40,7 @@ class GuruWebController extends Controller
             ->withPivot(['kelas', 'mata_pelajaran']);
 
         if ($request->filled('kelas')) {
-            $query->wherePivot('kelas', $request->query('kelas'));
+            $query->wherePivot('kelas', Kelas::normalizeNama($request->query('kelas')));
         }
 
         if ($request->filled('q')) {

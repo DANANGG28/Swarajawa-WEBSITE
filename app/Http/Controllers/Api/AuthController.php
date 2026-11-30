@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Siswa;
+use App\Rules\KelasTerdaftar;
 use App\Rules\UniqueCaseInsensitive;
 use App\Rules\UniquePhoneNumber;
 use App\Rules\UniqueUserEmail;
@@ -36,7 +37,7 @@ class AuthController extends Controller
             'nis' => ['required', 'string', 'regex:/^[0-9]+$/', 'min:4', 'max:30'],
             'nama_lengkap' => ['required', 'string', 'max:255', 'regex:/^[a-zA-Z\s]+$/', new UniqueCaseInsensitive('siswa', 'nama_lengkap', customMessage: 'Nama lengkap sudah terdaftar.')],
             'jenis_kelamin' => ['required', 'in:L,P'],
-            'kelas' => ['nullable', 'string', 'max:50'],
+            'kelas' => ['nullable', 'string', 'max:20', new KelasTerdaftar],
             'no_telpon' => ['nullable', 'string', 'regex:/^[0-9]+$/', 'min:9', 'max:20', new UniquePhoneNumber],
             'email' => ['required', 'email', 'max:255', new UniqueUserEmail],
             'password' => ['required', 'string', 'min:8'],

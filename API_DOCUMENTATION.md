@@ -63,7 +63,7 @@ Mendaftarkan akun siswa baru.
   - `nama_lengkap` (wajib, string, max 255): **Hanya boleh huruf dan spasi** (`/^[a-zA-Z\s]+$/`). Tidak boleh ada angka atau simbol. Unik case-insensitive.
   - `nis` (wajib, string, min 4, max 30): **Hanya boleh angka** (`/^[0-9]+$/`). **Tidak unik** (duplikat diperbolehkan).
   - `jenis_kelamin` (wajib, enum): `'L'` atau `'P'`.
-  - `kelas` (opsional, string, max 50): Contoh `'7A'`, `'8B'`.
+  - `kelas` (opsional, string, max 20): Harus nama kelas yang terdaftar (lihat `GET /kelas`), mis. `'7A'` atau `'10B'`. Bentuk baku otomatis: `'8b'` disimpan `'8B'`.
   - `no_telpon` (opsional, string, min 9, max 20): Hanya angka (`/^[0-9]+$/`). **Wajib unik lintas seluruh akun** jika diisi.
   - `email` (wajib, email, max 255): Wajib unik case-insensitive.
   - `password` (wajib, string, min 8).
@@ -181,6 +181,52 @@ Mencabut token sesi yang sedang aktif.
 - **Endpoint:** `POST /auth/logout`
 - **Headers:** `Authorization: Bearer <token>`
 - **Respon Sukses (200 OK):** `{"message": "Logout berhasil."}`
+
+---
+
+### 2.6 Daftar Kelas
+Daftar kelas yang boleh dipilih siswa. Satu-satunya sumber daftar kelas adalah tabel `kelas`, yang dikelola superadmin.
+- **Endpoint:** `GET /kelas`
+- **Headers:** `Authorization: Bearer <token>`
+- **Akses:** Siswa, Guru, Superadmin
+- **Urutan:** alami, yaitu `7A`, `7B`, `8A`, `10A` (bukan urutan abjad).
+
+**Aturan nilai `kelas` di seluruh endpoint:** nullable, maksimal 20 karakter, dan harus nama kelas yang terdaftar. Nama disimpan dalam bentuk baku: `7a` disimpan sebagai `7A`.
+
+**Respon Sukses (200 OK):**
+```json
+{
+  "data": [
+    { "id": 1, "nama": "7A" },
+    { "id": 2, "nama": "7B" }
+  ]
+}
+```
+
+---
+
+### 2.7 Manajemen Kelas (Superadmin)
+- **Endpoint:** `POST /superadmin/kelas`, `PUT /superadmin/kelas/{id}`, `DELETE /superadmin/kelas/{id}`
+- **Headers:** `Authorization: Bearer <token>` (peran superadmin)
+- **Aturan Validasi Form:**
+  - `nama` (wajib, string, max 5): format `<tingkat><rombel>` — 1-2 angka lalu 1-3 huruf kapital (`7A`, `10B`, `12ABC`). Unik tanpa membedakan huruf besar/kecil. Input `10a` disimpan sebagai `10A`.
+
+**Request Body (JSON):**
+```json
+{ "nama": "10A" }
+```
+
+**Perilaku tambahan:**
+- Mengubah nama kelas ikut memperbarui `siswa.kelas` dan `guru_siswa.kelas` yang memakai nama lama.
+- Menghapus kelas yang masih dipakai siswa atau guru dijawab `422` dengan pesan agar siswanya dipindahkan lebih dulu.
+
+**Respon Sukses (201 Created):**
+```json
+{
+  "message": "Kelas berhasil dibuat.",
+  "data": { "id": 7, "nama": "10A", "created_at": "2026-12-01T08:00:00.000000Z", "updated_at": "2026-12-01T08:00:00.000000Z" }
+}
+```
 
 ---
 

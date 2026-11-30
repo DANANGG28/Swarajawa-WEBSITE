@@ -294,13 +294,12 @@
                                 </label>
                                 @php
                                     $selectedKelas = old('kelas', $siswa->kelas);
-                                    $daftarKelas = ['7A', '7B', '7C', '8A', '8B', '9A'];
                                 @endphp
                                 <div class="relative">
                                     <span class="absolute left-3.5 top-3 text-gray-400 material-symbols-outlined text-[20px] pointer-events-none">school</span>
                                     <select id="kelas" name="kelas" class="w-full pl-11 pr-10 py-2.5 rounded-xl bg-surface-container-low border border-gray-200/80 focus:border-primary-500 focus:bg-white text-on-surface font-body text-sm outline-none transition-all cursor-pointer appearance-none">
                                         <option value="" disabled {{ empty($selectedKelas) ? 'selected' : '' }}>Pilih Kelas</option>
-                                        @foreach ($daftarKelas as $itemKelas)
+                                        @foreach ($kelasList as $itemKelas)
                                             <option value="{{ $itemKelas }}" {{ $selectedKelas === $itemKelas ? 'selected' : '' }}>{{ $itemKelas }}</option>
                                         @endforeach
                                     </select>

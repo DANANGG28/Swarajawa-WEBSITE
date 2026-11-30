@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\ChatController;
 use App\Http\Controllers\Api\GoogleAuthController;
 use App\Http\Controllers\Api\GuruController;
 use App\Http\Controllers\Api\GuruDashboardController;
+use App\Http\Controllers\Api\KelasController;
 use App\Http\Controllers\Api\KuisController;
 use App\Http\Controllers\Api\LeaderboardController;
 use App\Http\Controllers\Api\LevelMateriController;
@@ -41,6 +42,7 @@ Route::prefix('auth')->group(function () {
 Route::middleware('auth.any')->group(function () {
     Route::post('auth/logout', [AuthController::class, 'logout']);
     Route::get('me', [AuthController::class, 'me']);
+    Route::get('kelas', [KelasController::class, 'index']);
 
     Route::middleware('role:siswa')->group(function () {
         Route::get('materi', [MateriController::class, 'index']);
@@ -92,6 +94,9 @@ Route::middleware('auth.any')->group(function () {
 
     Route::middleware('role:superadmin')->group(function () {
         Route::get('superadmin/dashboard', [SuperadminDashboardController::class, 'index']);
+        Route::apiResource('superadmin/kelas', KelasController::class)
+            ->parameters(['kelas' => 'kelas'])
+            ->except(['index', 'show']);
         Route::apiResource('superadmin/guru', GuruController::class);
         Route::apiResource('superadmin/siswa', SiswaController::class);
         Route::apiResource('level-materi', LevelMateriController::class)
