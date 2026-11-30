@@ -9,14 +9,6 @@
                 opsi: ['kata1', 'kata2', 'kata3'],
                 kunci: { susunan: ['kata1', 'kata2', 'kata3'] },
             },
-            pencocokan_arti: {
-                opsi: [{ kiri: 'mangan', kanan: 'makan' }],
-                kunci: { pasangan: { mangan: 'makan' } },
-            },
-            puzzle_pakaian_adat: {
-                opsi: [{ id: 1, nama: 'Blangkon' }, { id: 2, nama: 'Beskap' }],
-                kunci: { urutan: [1, 2] },
-            },
             menulis_aksara: {
                 opsi: { aksara: '', petunjuk: 'Telusuri bayangan aksara.' },
                 kunci: { paths: [] },
@@ -175,108 +167,6 @@
                         kunci.susunan = val.split(',').map(s => s.trim()).filter(s => s);
                     }, 'Contoh: ibu, menyang, pasar');
                     kunciDiv.appendChild(susunanInput);
-                    container.appendChild(kunciDiv);
-                }
-                else if (tipeSoal === 'pencocokan_arti') {
-                    if (!Array.isArray(opsi)) opsi = TEMPLATES.pencocokan_arti.opsi;
-                    if (!kunci.pasangan) kunci.pasangan = {};
-
-                    const helpText = document.createElement('p');
-                    helpText.className = 'text-caption text-gray-500 mb-2';
-                    helpText.textContent = 'Masukkan pasangan Kiri (Kata) dan Kanan (Arti). Opsi akan diacak otomatis saat siswa mengerjakan kuis.';
-                    container.appendChild(helpText);
-
-                    opsi.forEach((pair, i) => {
-                        const row = document.createElement('div');
-                        row.className = 'flex gap-3 items-center bg-gray-50 p-2 rounded-xl border border-gray-100';
-                        
-                        const inputKiri = createInput(pair.kiri, (val) => {
-                            const oldKiri = pair.kiri;
-                            pair.kiri = val;
-                            if (kunci.pasangan[oldKiri] !== undefined) {
-                                kunci.pasangan[val] = kunci.pasangan[oldKiri];
-                                delete kunci.pasangan[oldKiri];
-                            } else {
-                                kunci.pasangan[val] = pair.kanan;
-                            }
-                        }, 'Kiri (Jawa)');
-                        
-                        const inputKanan = createInput(pair.kanan, (val) => {
-                            pair.kanan = val;
-                            kunci.pasangan[pair.kiri] = val;
-                        }, 'Kanan (Arti)');
-                        
-                        const arrow = document.createElement('span');
-                        arrow.className = 'material-symbols-outlined text-gray-400';
-                        arrow.textContent = 'arrow_forward';
-
-                        row.append(
-                            inputKiri, 
-                            arrow, 
-                            inputKanan,
-                            createButton('', 'delete', () => {
-                                delete kunci.pasangan[pair.kiri];
-                                opsi.splice(i, 1);
-                            }, true)
-                        );
-                        container.appendChild(row);
-                    });
-                    
-                    const addPairDiv = document.createElement('div');
-                    addPairDiv.className = 'mt-2';
-                    addPairDiv.appendChild(createButton('Tambah Pasangan', 'add', () => {
-                        const newKiri = 'kiri_baru_' + opsi.length;
-                        opsi.push({kiri: newKiri, kanan: 'kanan_baru'});
-                        kunci.pasangan[newKiri] = 'kanan_baru';
-                    }));
-                    container.appendChild(addPairDiv);
-                }
-                else if (tipeSoal === 'puzzle_pakaian_adat') {
-                    if (!Array.isArray(opsi)) opsi = TEMPLATES.puzzle_pakaian_adat.opsi;
-                    if (!kunci.urutan) kunci.urutan = [];
-
-                    const helpText = document.createElement('p');
-                    helpText.className = 'text-caption text-gray-500 mb-2';
-                    helpText.textContent = 'Daftar potongan puzzle. Urutan benar diatur dengan memasukkan ID yang dipisah koma.';
-                    container.appendChild(helpText);
-
-                    const opsiDiv = document.createElement('div');
-                    opsiDiv.className = 'flex flex-col gap-3 p-4 bg-gray-50 border border-gray-200 rounded-xl';
-                    opsiDiv.innerHTML = '<span class="font-bold text-caption uppercase tracking-wider text-gray-500">Daftar Potongan (Opsi)</span>';
-                    
-                    opsi.forEach((item, i) => {
-                        const row = document.createElement('div');
-                        row.className = 'flex gap-2 items-center';
-                        
-                        const idInput = createInput(item.id, (val) => { item.id = parseInt(val) || val; }, 'ID (Angka)');
-                        idInput.type = 'number';
-                        idInput.className = 'w-24 rounded-full border border-gray-200 bg-white px-4 py-2 font-body text-body outline-none focus:border-primary-500';
-                        
-                        row.append(
-                            idInput,
-                            createInput(item.nama, (val) => { item.nama = val; }, 'Nama Potongan (opsional)'),
-                            createButton('', 'delete', () => { opsi.splice(i, 1); }, true)
-                        );
-                        opsiDiv.appendChild(row);
-                    });
-                    
-                    const addPzlDiv = document.createElement('div');
-                    addPzlDiv.className = 'mt-1';
-                    addPzlDiv.appendChild(createButton('Tambah Potongan', 'add', () => {
-                        const nextId = opsi.length > 0 ? Math.max(...opsi.map(o => parseInt(o.id) || 0)) + 1 : 1;
-                        opsi.push({id: nextId, nama: 'Nama Bagian'});
-                        kunci.urutan.push(nextId);
-                    }));
-                    opsiDiv.appendChild(addPzlDiv);
-                    container.appendChild(opsiDiv);
-
-                    const kunciDiv = document.createElement('div');
-                    kunciDiv.className = 'flex flex-col gap-2 p-4 bg-primary-50/50 border border-primary-200 rounded-xl mt-2';
-                    kunciDiv.innerHTML = '<span class="font-bold text-caption uppercase tracking-wider text-primary-700">Urutan Benar (Kunci)</span><p class="text-[12px] text-gray-600">ID dipisah koma.</p>';
-                    
-                    kunciDiv.appendChild(createInput(kunci.urutan.join(', '), (val) => {
-                        kunci.urutan = val.split(',').map(s => parseInt(s.trim())).filter(s => !isNaN(s));
-                    }, 'Contoh: 1, 2, 3'));
                     container.appendChild(kunciDiv);
                 }
                 else if (tipeSoal === 'menulis_aksara') {
