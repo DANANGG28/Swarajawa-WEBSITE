@@ -27,6 +27,21 @@ class Soal extends Model
 
     public const TIPE_KUIS_SUARA = 'kuis_suara';
 
+    /**
+     * Daftar tipe soal aktif pada form dan filter manajemen soal.
+     *
+     * @return array<string, string>
+     */
+    public static function tipeList(): array
+    {
+        return [
+            self::TIPE_PILIHAN_GANDA => 'Pilihan Ganda',
+            self::TIPE_SUSUN_KALIMAT => 'Susun Kalimat',
+            self::TIPE_MENULIS_AKSARA => 'Menulis Aksara (Tracing)',
+            self::TIPE_KUIS_SUARA => 'Kuis Suara (TTS/STT)',
+        ];
+    }
+
     protected $fillable = [
         'level_materi_id',
         'pembahasan_id',

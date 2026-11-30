@@ -191,6 +191,58 @@ class WebDashboardTest extends TestCase
         $this->actingAs($admin, 'superadmin')->get('/superadmin/soal')->assertRedirect(route('superadmin.level-materi'));
     }
 
+    public function test_soal_create_pages_exclude_deprecated_question_types(): void
+    {
+        $guru = Guru::factory()->create();
+        $admin = Superadmin::factory()->create();
+        $level = LevelMateri::create(['nama_materi' => 'Dasar', 'deskripsi' => 'x', 'reward_exp' => 100, 'urutan' => 1]);
+
+        $pages = [
+            $this->actingAs($guru, 'guru')->get('/guru/soal/tambah?level_materi_id='.$level->id),
+            $this->actingAs($admin, 'superadmin')->get('/superadmin/soal/tambah?level_materi_id='.$level->id),
+        ];
+
+        foreach ($pages as $response) {
+            $response->assertOk()
+                ->assertSee('Pilihan Ganda')
+                ->assertSee('Susun Kalimat')
+                ->assertSee('Menulis Aksara (Tracing)')
+                ->assertSee('Kuis Suara (TTS/STT)')
+                ->assertDontSee('Pencocokan Arti')
+                ->assertDontSee('Puzzle Pakaian Adat')
+                ->assertDontSee(Soal::TIPE_PENCOCOKAN_ARTI)
+                ->assertDontSee(Soal::TIPE_PUZZLE_PAKAIAN_ADAT);
+        }
+    }
+
+    public function test_deprecated_question_types_are_rejected_when_creating_soal(): void
+    {
+        $guru = Guru::factory()->create();
+        $admin = Superadmin::factory()->create();
+        $level = LevelMateri::create(['nama_materi' => 'Dasar', 'deskripsi' => 'x', 'reward_exp' => 100, 'urutan' => 1]);
+
+        foreach ([Soal::TIPE_PENCOCOKAN_ARTI, Soal::TIPE_PUZZLE_PAKAIAN_ADAT] as $tipe) {
+            $webPayload = [
+                'level_materi_id' => $level->id,
+                'tipe_soal' => $tipe,
+                'pertanyaan' => "Soal {$tipe}",
+                'kunci_jawaban_raw' => json_encode(['jawaban' => 'A']),
+                'bobot_exp' => 10,
+            ];
+
+            $this->actingAs($guru, 'guru')->post('/guru/soal', $webPayload)->assertSessionHasErrors('tipe_soal');
+            $this->actingAs($admin, 'superadmin')->post('/superadmin/soal', $webPayload)->assertSessionHasErrors('tipe_soal');
+
+            $this->actingAs($guru, 'guru')->postJson('/api/soal', [
+                'level_materi_id' => $level->id,
+                'tipe_soal' => $tipe,
+                'pertanyaan' => "API {$tipe}",
+                'kunci_jawaban' => ['jawaban' => 'A'],
+                'bobot_exp' => 10,
+            ])->assertStatus(422)->assertJsonValidationErrors('tipe_soal');
+        }
+    }
+
     public function test_siswa_can_access_siswa_area_after_login(): void
     {
         $siswa = Siswa::factory()->create();

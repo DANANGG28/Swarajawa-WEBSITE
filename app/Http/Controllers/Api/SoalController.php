@@ -28,8 +28,6 @@ class SoalController extends Controller
             'tipe_soal' => ['nullable', 'string', Rule::in([
                 Soal::TIPE_PILIHAN_GANDA,
                 Soal::TIPE_SUSUN_KALIMAT,
-                Soal::TIPE_PENCOCOKAN_ARTI,
-                Soal::TIPE_PUZZLE_PAKAIAN_ADAT,
                 Soal::TIPE_MENULIS_AKSARA,
                 Soal::TIPE_KUIS_SUARA,
             ])],
@@ -108,7 +106,12 @@ class SoalController extends Controller
         return $request->validate([
             'level_materi_id' => ['required', 'integer', 'exists:level_materi,id'],
             'pembahasan_id' => ['nullable', 'integer', Rule::exists('pembahasan', 'id')->where('level_materi_id', $levelId)],
-            'tipe_soal' => ['required', 'in:pilihan_ganda,susun_kalimat,pencocokan_arti,puzzle_pakaian_adat,menulis_aksara,kuis_suara'],
+            'tipe_soal' => ['required', Rule::in([
+                Soal::TIPE_PILIHAN_GANDA,
+                Soal::TIPE_SUSUN_KALIMAT,
+                Soal::TIPE_MENULIS_AKSARA,
+                Soal::TIPE_KUIS_SUARA,
+            ])],
             'pertanyaan' => [
                 'required',
                 'string',

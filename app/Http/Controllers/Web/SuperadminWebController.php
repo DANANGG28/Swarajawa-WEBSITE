@@ -930,7 +930,7 @@ class SuperadminWebController extends Controller
         $data = $request->validate([
             'level_materi_id' => ['required', 'integer', 'exists:level_materi,id'],
             'pembahasan_id' => ['nullable', 'integer', Rule::exists('pembahasan', 'id')->where('level_materi_id', $levelId)],
-            'tipe_soal' => ['required', 'in:pilihan_ganda,susun_kalimat,pencocokan_arti,puzzle_pakaian_adat,menulis_aksara,kuis_suara'],
+            'tipe_soal' => ['required', Rule::in(array_keys($this->tipeList()))],
             'pertanyaan' => [
                 'required',
                 'string',
@@ -1035,18 +1035,11 @@ class SuperadminWebController extends Controller
     }
 
     /**
-     * @return array<int, string>
+     * @return array<string, string>
      */
     private function tipeList(): array
     {
-        return [
-            Soal::TIPE_PILIHAN_GANDA => 'Pilihan Ganda',
-            Soal::TIPE_SUSUN_KALIMAT => 'Susun Kalimat',
-            Soal::TIPE_PENCOCOKAN_ARTI => 'Pencocokan Arti',
-            Soal::TIPE_PUZZLE_PAKAIAN_ADAT => 'Puzzle Pakaian Adat',
-            Soal::TIPE_MENULIS_AKSARA => 'Menulis Aksara (Tracing)',
-            Soal::TIPE_KUIS_SUARA => 'Kuis Suara (TTS/STT)',
-        ];
+        return Soal::tipeList();
     }
 
     /**
