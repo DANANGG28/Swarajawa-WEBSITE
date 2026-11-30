@@ -71,7 +71,7 @@
                             <select id="kelas" name="kelas"
                                 class="w-full bg-surface-container-low text-black-900 font-body text-sm rounded-xl px-3.5 py-2 sm:py-2.5 pr-10 outline-none appearance-none cursor-pointer transition-all focus:bg-white focus:shadow-[0_0_0_2px_#5443C9]">
                                 <option value="" disabled {{ $kelasTerpilih === '' ? 'selected' : '' }}>Pilih Kelas</option>
-                                @foreach (['7A', '7B', '7C', '8A', '8B', '9A'] as $kelas)
+                                @foreach ($kelasList as $kelas)
                                     <option value="{{ $kelas }}" {{ $kelasTerpilih === $kelas ? 'selected' : '' }}>{{ $kelas }}</option>
                                 @endforeach
                             </select>

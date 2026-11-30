@@ -146,6 +146,13 @@ Route::middleware('web.auth:superadmin')->prefix('superadmin')->name('superadmin
     Route::put('/siswa/{siswa}', [SuperadminWebController::class, 'siswaUpdate'])->name('siswa.update');
     Route::delete('/siswa/{siswa}', [SuperadminWebController::class, 'siswaDestroy'])->name('siswa.destroy');
 
+    Route::get('/kelas', [SuperadminWebController::class, 'kelas'])->name('kelas');
+    Route::get('/kelas/tambah', [SuperadminWebController::class, 'kelasCreate'])->name('kelas.create');
+    Route::get('/kelas/{kelas}/edit', [SuperadminWebController::class, 'kelasEdit'])->name('kelas.edit');
+    Route::post('/kelas', [SuperadminWebController::class, 'kelasStore'])->name('kelas.store');
+    Route::put('/kelas/{kelas}', [SuperadminWebController::class, 'kelasUpdate'])->name('kelas.update');
+    Route::delete('/kelas/{kelas}', [SuperadminWebController::class, 'kelasDestroy'])->name('kelas.destroy');
+
     Route::get('/topik', [SuperadminWebController::class, 'topik'])->name('topik');
     Route::get('/topik/tambah', [SuperadminWebController::class, 'topikCreate'])->name('topik.create');
     Route::get('/topik/{topik}/edit', [SuperadminWebController::class, 'topikEdit'])->name('topik.edit');

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Kelas;
 use App\Models\LevelMateri;
 use App\Models\ProgresSiswa;
 use App\Models\Siswa;
@@ -18,7 +19,7 @@ class GuruDashboardController extends Controller
     public function siswa(Request $request): JsonResponse
     {
         $request->validate([
-            'kelas' => ['nullable', 'string', 'max:50'],
+            'kelas' => ['nullable', 'string', 'max:20'],
             'nis' => ['nullable', 'string', 'max:30'],
             'q' => ['nullable', 'string', 'max:255'],
         ]);
@@ -31,7 +32,7 @@ class GuruDashboardController extends Controller
             ->withPivot(['kelas', 'mata_pelajaran']);
 
         if ($request->filled('kelas')) {
-            $query->wherePivot('kelas', $request->query('kelas'));
+            $query->wherePivot('kelas', Kelas::normalizeNama($request->query('kelas')));
         }
 
         if ($request->filled('nis')) {

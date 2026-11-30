@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Kelas;
 use App\Models\Siswa;
+use App\Rules\KelasTerdaftar;
 use App\Rules\UniqueCaseInsensitive;
 use App\Rules\UniquePhoneNumber;
 use App\Rules\UniqueUserEmail;
@@ -21,14 +23,14 @@ class SiswaController extends Controller
     public function index(Request $request)
     {
         $request->validate([
-            'kelas' => ['nullable', 'string', 'max:50'],
+            'kelas' => ['nullable', 'string', 'max:20'],
             'q' => ['nullable', 'string', 'max:255'],
         ]);
 
         $query = Siswa::query()->with(['exp', 'strek']);
 
         if ($request->filled('kelas')) {
-            $query->where('kelas', $request->query('kelas'));
+            $query->where('kelas', Kelas::normalizeNama($request->query('kelas')));
         }
 
         if ($request->filled('q')) {
@@ -45,7 +47,7 @@ class SiswaController extends Controller
             'nis' => ['required', 'string', 'regex:/^[0-9]+$/', 'min:4', 'max:20', 'unique:siswa,nis'],
             'nama_lengkap' => ['required', 'string', 'max:255', 'regex:/^[a-zA-Z\s]+$/', new UniqueCaseInsensitive('siswa', 'nama_lengkap', customMessage: 'Nama lengkap sudah terdaftar.')],
             'jenis_kelamin' => ['required', 'in:L,P'],
-            'kelas' => ['nullable', 'string', 'max:50'],
+            'kelas' => ['nullable', 'string', 'max:20', new KelasTerdaftar],
             'no_telpon' => ['nullable', 'string', 'regex:/^[0-9]+$/', 'min:9', 'max:16', new UniquePhoneNumber],
             'email' => ['required', 'email', 'max:255', new UniqueUserEmail],
             'password' => ['required', 'string', 'min:6'],
@@ -72,7 +74,7 @@ class SiswaController extends Controller
             'nis' => ['sometimes', 'string', 'regex:/^[0-9]+$/', 'min:4', 'max:20', 'unique:siswa,nis,'.$siswa->id],
             'nama_lengkap' => ['sometimes', 'string', 'max:255', 'regex:/^[a-zA-Z\s]+$/', new UniqueCaseInsensitive('siswa', 'nama_lengkap', ignoreId: $siswa->id, customMessage: 'Nama lengkap sudah terdaftar.')],
             'jenis_kelamin' => ['sometimes', 'in:L,P'],
-            'kelas' => ['nullable', 'string', 'max:50'],
+            'kelas' => ['nullable', 'string', 'max:20', new KelasTerdaftar],
             'no_telpon' => ['nullable', 'string', 'regex:/^[0-9]+$/', 'min:9', 'max:16', new UniquePhoneNumber('siswa', $siswa->id)],
             'email' => ['sometimes', 'email', 'max:255', new UniqueUserEmail('siswa', $siswa->id)],
             'password' => ['nullable', 'string', 'min:6'],

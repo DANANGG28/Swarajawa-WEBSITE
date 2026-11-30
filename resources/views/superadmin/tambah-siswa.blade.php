@@ -173,9 +173,12 @@
                                 <select name="kelas" id="kelasSelect"
                                         class="w-full rounded-xl border border-gray-200 bg-gray-50 pl-11 pr-4 py-3 font-body text-body outline-none focus:border-primary-500 focus:bg-white transition-all cursor-pointer appearance-none">
                                     <option value="" {{ old('kelas') === null || old('kelas') === '' ? 'selected' : '' }}>-- Pilih Kelas --</option>
-                                    @foreach (['7A', '7B', '7C', '8A', '8B', '9A'] as $kelas)
+                                    @foreach ($kelasList as $kelas)
                                         <option value="{{ $kelas }}" {{ old('kelas') === $kelas ? 'selected' : '' }}>{{ $kelas }}</option>
                                     @endforeach
+                                    @if ($kelasList === [])
+                                        <option value="" disabled>Belum ada kelas — tambahkan lewat menu Kelas</option>
+                                    @endif
                                 </select>
                                 <span class="material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-[20px]">expand_more</span>
                             </div>

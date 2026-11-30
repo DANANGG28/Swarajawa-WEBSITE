@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Siswa;
+use App\Rules\KelasTerdaftar;
 use App\Rules\UniqueCaseInsensitive;
 use App\Rules\UniquePhoneNumber;
 use App\Rules\UniqueUserEmail;
@@ -31,7 +32,7 @@ class ProfilController extends Controller
             'nama_lengkap' => ['required', 'string', 'max:255', 'regex:/^[a-zA-Z\s]+$/', new UniqueCaseInsensitive('siswa', 'nama_lengkap', ignoreId: $siswa->id, customMessage: 'Nama lengkap sudah terdaftar.')],
             'nis' => ['nullable', 'string', 'regex:/^[0-9]+$/', 'min:4', 'max:20'],
             'jenis_kelamin' => ['nullable', 'in:L,P'],
-            'kelas' => ['nullable', 'string', 'max:50'],
+            'kelas' => ['nullable', 'string', 'max:20', new KelasTerdaftar],
             'no_telpon' => ['nullable', 'string', 'regex:/^[0-9]+$/', 'min:9', 'max:16', new UniquePhoneNumber('siswa', $siswa->id)],
             'email' => ['required', 'email', 'max:255', new UniqueUserEmail('siswa', $siswa->id)],
             'password' => ['nullable', 'string', 'min:6'],

@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\KelasRequest;
 use App\Models\Guru;
+use App\Models\Kelas;
 use App\Models\LevelMateri;
 use App\Models\Pembahasan;
 use App\Models\ProgresSiswa;
@@ -11,6 +13,7 @@ use App\Models\Siswa;
 use App\Models\Soal;
 use App\Models\Superadmin;
 use App\Models\Topik;
+use App\Rules\KelasTerdaftar;
 use App\Rules\UniqueCaseInsensitive;
 use App\Rules\UniquePhoneNumber;
 use App\Rules\UniqueUserEmail;
@@ -332,6 +335,79 @@ class SuperadminWebController extends Controller
         return redirect()->route('superadmin.guru')->with('sukses', 'Akun Guru berhasil dihapus.');
     }
 
+    // --------------------------------------------------------------- Kelas
+
+    public function kelas(Request $request): View
+    {
+        $query = Kelas::query()->withCount('siswa');
+
+        $request->validate(['q' => ['nullable', 'string', 'max:255']]);
+
+        if ($request->filled('q')) {
+            $term = '%'.$request->query('q').'%';
+            $query->where('nama', 'like', $term);
+        }
+
+        return view('superadmin.kelas', [
+            'judul' => 'Manajemen Kelas',
+            'subjudul' => 'Tambah, ubah, dan hapus daftar kelas yang bisa dipilih siswa',
+            'role' => 'superadmin',
+            'active' => 'kelas',
+            'kelasList' => $query->terurut()->paginate(15)->withQueryString(),
+        ]);
+    }
+
+    public function kelasCreate(): View
+    {
+        return view('superadmin.tambah-kelas', [
+            'judul' => 'Tambah Kelas',
+            'subjudul' => 'Daftarkan kelas baru, misalnya 10A atau 11B',
+            'role' => 'superadmin',
+            'active' => 'kelas',
+        ]);
+    }
+
+    public function kelasEdit(Kelas $kelas): View
+    {
+        return view('superadmin.edit-kelas', [
+            'judul' => 'Sunting Kelas',
+            'subjudul' => "Ubah nama kelas {$kelas->nama}",
+            'role' => 'superadmin',
+            'active' => 'kelas',
+            'kelas' => $kelas,
+            'jumlahSiswa' => $kelas->siswa()->count(),
+        ]);
+    }
+
+    public function kelasStore(KelasRequest $request): RedirectResponse
+    {
+        Kelas::create($request->validated());
+
+        return redirect()->route('superadmin.kelas')->with('sukses', 'Kelas berhasil ditambahkan.');
+    }
+
+    public function kelasUpdate(KelasRequest $request, Kelas $kelas): RedirectResponse
+    {
+        $namaBaru = $request->validated()['nama'];
+
+        if ($namaBaru !== $kelas->nama) {
+            $kelas->gantiNama($namaBaru);
+        }
+
+        return redirect()->route('superadmin.kelas')->with('sukses', 'Kelas berhasil diperbarui.');
+    }
+
+    public function kelasDestroy(Kelas $kelas): RedirectResponse
+    {
+        if ($kelas->dipakai()) {
+            return redirect()->route('superadmin.kelas')->with('error', 'Kelas masih dipakai siswa atau guru. Pindahkan mereka ke kelas lain sebelum menghapus.');
+        }
+
+        $kelas->delete();
+
+        return redirect()->route('superadmin.kelas')->with('sukses', 'Kelas berhasil dihapus.');
+    }
+
     // --------------------------------------------------------------- Siswa
 
     public function siswa(Request $request): View
@@ -339,12 +415,12 @@ class SuperadminWebController extends Controller
         $query = Siswa::query()->with(['exp', 'strek']);
 
         $request->validate([
-            'kelas' => ['nullable', 'string', 'max:50'],
+            'kelas' => ['nullable', 'string', 'max:20'],
             'q' => ['nullable', 'string', 'max:255'],
         ]);
 
         if ($request->filled('kelas')) {
-            $query->where('kelas', $request->query('kelas'));
+            $query->where('kelas', Kelas::normalizeNama($request->query('kelas')));
         }
 
         if ($request->filled('q')) {
@@ -358,7 +434,7 @@ class SuperadminWebController extends Controller
             'role' => 'superadmin',
             'active' => 'siswa',
             'siswaList' => $query->latest()->paginate(10)->withQueryString(),
-            'kelasList' => Siswa::query()->distinct()->pluck('kelas')->filter()->values(),
+            'kelasList' => Kelas::daftarNama(),
         ]);
     }
 
@@ -369,7 +445,7 @@ class SuperadminWebController extends Controller
             'subjudul' => 'Daftarkan akun siswa baru supaya bisa mengakses latihan dan kuis',
             'role' => 'superadmin',
             'active' => 'siswa',
-            'kelasList' => Siswa::query()->distinct()->pluck('kelas')->filter()->values(),
+            'kelasList' => Kelas::daftarNama(),
         ]);
     }
 
@@ -394,7 +470,7 @@ class SuperadminWebController extends Controller
             'role' => 'superadmin',
             'active' => 'siswa',
             'siswa' => $siswa,
-            'kelasList' => Siswa::query()->distinct()->pluck('kelas')->filter()->values(),
+            'kelasList' => Kelas::daftarNama(),
         ]);
     }
 
@@ -404,7 +480,7 @@ class SuperadminWebController extends Controller
             'nis' => ['required', 'string', 'regex:/^[0-9]+$/', 'min:4', 'max:20', 'unique:siswa,nis'],
             'nama_lengkap' => ['required', 'string', 'max:255', 'regex:/^[a-zA-Z\s]+$/', new UniqueCaseInsensitive('siswa', 'nama_lengkap', customMessage: 'Nama lengkap sudah terdaftar.')],
             'jenis_kelamin' => ['required', 'in:L,P'],
-            'kelas' => ['nullable', 'string', 'max:50'],
+            'kelas' => ['nullable', 'string', 'max:20', new KelasTerdaftar],
             'no_telpon' => ['nullable', 'string', 'regex:/^[0-9]+$/', 'min:9', 'max:16', new UniquePhoneNumber],
             'email' => ['required', 'email', 'max:255', new UniqueUserEmail],
             'password' => ['required', 'string', 'min:6'],
@@ -435,7 +511,7 @@ class SuperadminWebController extends Controller
             'nis' => ['sometimes', 'string', 'regex:/^[0-9]+$/', 'min:4', 'max:20', 'unique:siswa,nis,'.$siswa->id],
             'nama_lengkap' => ['sometimes', 'string', 'max:255', 'regex:/^[a-zA-Z\s]+$/', new UniqueCaseInsensitive('siswa', 'nama_lengkap', ignoreId: $siswa->id, customMessage: 'Nama lengkap sudah terdaftar.')],
             'jenis_kelamin' => ['sometimes', 'in:L,P'],
-            'kelas' => ['nullable', 'string', 'max:50'],
+            'kelas' => ['nullable', 'string', 'max:20', new KelasTerdaftar],
             'no_telpon' => ['nullable', 'string', 'regex:/^[0-9]+$/', 'min:9', 'max:16', new UniquePhoneNumber('siswa', $siswa->id)],
             'email' => ['sometimes', 'email', 'max:255', new UniqueUserEmail('siswa', $siswa->id)],
             'password' => ['nullable', 'string', 'min:6'],

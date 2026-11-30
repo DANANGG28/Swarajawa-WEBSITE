@@ -39,6 +39,15 @@ class Siswa extends Authenticatable
     }
 
     /**
+     * Nama kelas selalu disimpan dalam bentuk baku (mis. "10A"), apa pun
+     * penulisan yang dikirim klien.
+     */
+    public function setKelasAttribute(?string $value): void
+    {
+        $this->attributes['kelas'] = Kelas::normalizeNama($value) ?: null;
+    }
+
+    /**
      * Memeriksa apakah data diri siswa (terutama Kelas dan NIS) belum lengkap.
      */
     public function profilBelumLengkap(): bool
