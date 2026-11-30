@@ -366,7 +366,7 @@ class SuperadminWebController extends Controller
     {
         return view('superadmin.tambah-siswa', [
             'judul' => 'Tambah Akun Siswa',
-            'subjudul' => 'Daftarake akun siswa anyar supaya bisa ngakses latihan lan kuis',
+            'subjudul' => 'Daftarkan akun siswa baru supaya bisa mengakses latihan dan kuis',
             'role' => 'superadmin',
             'active' => 'siswa',
             'kelasList' => Siswa::query()->distinct()->pluck('kelas')->filter()->values(),
@@ -503,7 +503,7 @@ class SuperadminWebController extends Controller
 
         return view('superadmin.tambah-topik', [
             'judul' => 'Tambah Topik Baru',
-            'subjudul' => 'Gawe topik (bagian) pembelajaran anyar',
+            'subjudul' => 'Buat topik (bagian) pembelajaran baru',
             'role' => 'superadmin',
             'active' => 'topik',
             'nextUrutan' => $maxUrutan + 1,
@@ -582,7 +582,7 @@ class SuperadminWebController extends Controller
 
         return view('superadmin.tambah-level-materi', [
             'judul' => 'Tambah Level Materi Baru',
-            'subjudul' => 'Daftarake level pembelajaran anyar kanthi urutan lan reward EXP',
+            'subjudul' => 'Daftarkan level pembelajaran baru beserta urutan dan reward EXP',
             'role' => 'superadmin',
             'active' => 'level-materi',
             'nextUrutan' => $maxUrutan + 1,
@@ -753,7 +753,7 @@ class SuperadminWebController extends Controller
         $level = LevelMateri::findOrFail($levelId);
 
         return view('superadmin.soal-create', [
-            'judul' => 'Tambah Soal Anyar',
+            'judul' => 'Tambah Soal Baru',
             'subjudul' => "Level {$level->urutan} — {$level->nama_materi}",
             'role' => 'superadmin',
             'active' => 'level-materi',

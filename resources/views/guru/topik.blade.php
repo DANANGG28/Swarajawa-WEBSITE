@@ -66,7 +66,7 @@
                                 </a>
 
                                 <form method="POST" action="{{ route('guru.topik.destroy', $topik) }}"
-                                      onsubmit="return confirm('Hapus topik {{ addslashes($topik->nama) }}?\n\nUnit sing ana ing topik iki ora bakal kehapus, mung ilang topike.')">
+                                      onsubmit="return confirm('Hapus topik {{ addslashes($topik->nama) }}?\n\nUnit yang ada di topik ini tidak akan terhapus, hanya topiknya yang hilang.')">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" title="Hapus topik"
@@ -95,7 +95,7 @@
                         </div>
                         <div class="flex flex-col gap-1">
                             <h4 class="font-heading text-sm font-bold text-on-surface">{{ request('q') ? 'Topik Tidak Ditemukan' : 'Belum Ada Topik' }}</h4>
-                            <p class="font-body text-xs text-gray-500">{{ request('q') ? 'Tidak ada topik yang sesuai dengan kata kunci.' : 'Gawe topik kapisan kanggo ngelompokake unit pembelajaran.' }}</p>
+                            <p class="font-body text-xs text-gray-500">{{ request('q') ? 'Tidak ada topik yang sesuai dengan kata kunci.' : 'Buat topik pertama untuk mengelompokkan unit pembelajaran.' }}</p>
                         </div>
                         @if (! request('q'))
                             <a href="{{ route('guru.topik.create') }}"

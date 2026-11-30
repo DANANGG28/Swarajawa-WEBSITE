@@ -270,7 +270,7 @@ SVG);
                                                                 </td>
                                                                 <td style="vertical-align: middle;">
                                                                     <div class="brand-title">SINAU APP</div>
-                                                                    <div class="brand-sub">Platform Pasinaon Basa Jawa</div>
+                                                                    <div class="brand-sub">Platform Pembelajaran Bahasa Jawa</div>
                                                                 </td>
                                                             </tr>
                                                         </table>
@@ -335,7 +335,7 @@ SVG);
                                                     <div class="footer-meta-label">Diterbitkan Oleh</div>
                                                     <div class="issuer-line"></div>
                                                     <div class="issuer-name">SINAU APP</div>
-                                                    <div class="issuer-role">Platform Pasinaon Basa Jawa</div>
+                                                    <div class="issuer-role">Platform Pembelajaran Bahasa Jawa</div>
                                                 </td>
                                             </tr>
                                         </table>

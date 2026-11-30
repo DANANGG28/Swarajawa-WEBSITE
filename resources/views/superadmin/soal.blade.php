@@ -347,7 +347,7 @@
                             <a href="{{ route('superadmin.soal.create', array_filter(['level_materi_id' => $level->id, 'pembahasan_id' => request('pembahasan_id')])) }}"
                                class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-primary-600 text-white font-body text-xs font-bold shadow-sm hover:bg-primary-700 transition-all">
                                 <span class="material-symbols-outlined text-[18px]">add_circle</span>
-                                <span>Tambah Soal Anyar</span>
+                                <span>Tambah Soal Baru</span>
                             </a>
                         @endif
                     </div>

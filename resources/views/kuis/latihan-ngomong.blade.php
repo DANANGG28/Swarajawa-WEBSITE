@@ -1,4 +1,4 @@
-@extends('layouts.kuis-wicara', ['judul' => 'Voice Tutor Basa Jawa — Si Swara'])
+@extends('layouts.kuis-wicara', ['judul' => 'Tutor Suara Bahasa Jawa — Si Swara'])
 
 @section('konten')
 <div class="w-full max-w-xl mx-auto flex flex-col gap-4 relative" id="voice-tutor-container">
@@ -14,7 +14,7 @@
                 </span>
                 <div class="flex flex-col">
                     <span class="font-heading text-xs sm:text-sm font-bold text-black-900 leading-tight">Si Swara</span>
-                    <span id="status-text" class="font-body text-[11px] sm:text-xs text-gray-500 font-medium">Aktif · Tutor Wicara Basa Jawa</span>
+                    <span id="status-text" class="font-body text-[11px] sm:text-xs text-gray-500 font-medium">Aktif · Tutor Bicara Bahasa Jawa</span>
                 </div>
             </div>
 
@@ -37,7 +37,7 @@
 
         <!-- Center Mascot Stage: Maskot Kapsul Oval Interaktif (Sekaligus Tombol Mic Utama) -->
         <div class="flex flex-col items-center justify-center w-full py-2">
-            <div id="mascot-interactive-btn" role="button" tabindex="0" aria-label="Ketuk Si Swara kanggo wicara utawa mandheg"
+            <div id="mascot-interactive-btn" role="button" tabindex="0" aria-label="Ketuk Si Swara untuk bicara atau berhenti"
                 class="relative w-[180px] h-[210px] flex items-center justify-center cursor-pointer group focus:outline-none rounded-full">
                 
                 <!-- Cincin Gelombang Audio Konsentris di Belakang Kapsul -->
@@ -107,7 +107,7 @@
             <!-- Badge Petunjuk Mic (Interaktif) -->
             <div id="mascot-mic-badge" class="mt-2.5 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary-50 text-primary-700 border border-primary-200/80 transition-all duration-200">
                 <span id="mascot-mic-icon" class="material-symbols-outlined text-[18px]">mic</span>
-                <span id="mascot-mic-label" class="font-heading text-xs sm:text-sm font-bold">Ketuk Si Swara kanggo wicara</span>
+                <span id="mascot-mic-label" class="font-heading text-xs sm:text-sm font-bold">Ketuk Si Swara untuk bicara</span>
             </div>
         </div>
 
@@ -135,11 +135,11 @@
                     <span class="material-symbols-outlined text-[18px]">record_voice_over</span>
                 </div>
                 <div class="flex flex-col min-w-0">
-                    <span class="font-body text-[11px] font-semibold text-gray-500">Coba tirukna ukara Jawa iki:</span>
+                    <span class="font-body text-[11px] font-semibold text-gray-500">Coba tirukan kalimat Jawa ini:</span>
                     <span id="repeat-challenge-text" class="font-heading text-sm sm:text-base font-bold text-primary-800 truncate">Sugeng enjang, Mas Swara</span>
                 </div>
             </div>
-            <button id="btn-slow-play" type="button" title="Rungokna alon (0.8x)"
+            <button id="btn-slow-play" type="button" title="Dengarkan lambat (0.8x)"
                 class="shrink-0 p-2 rounded-xl bg-surface-container-low hover:bg-primary-50 text-primary-700 border border-primary-200 shadow-2xs active:scale-95 transition-all">
                 <span class="material-symbols-outlined text-[18px]">slow_motion_video</span>
             </button>
@@ -181,7 +181,7 @@
                 <div class="w-8 h-8 rounded-xl bg-primary-100 text-primary-700 flex items-center justify-center">
                     <span class="material-symbols-outlined text-[20px]">auto_stories</span>
                 </div>
-                <h3 class="font-heading text-base font-bold text-black-900">Kosakata Pasinaon</h3>
+                <h3 class="font-heading text-base font-bold text-black-900">Kosakata Pembelajaran</h3>
             </div>
             <button id="btn-close-vocab" type="button" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-500">
                 <span class="material-symbols-outlined text-[18px]">close</span>
@@ -478,8 +478,8 @@
         audio.playbackRate = playbackSpeed;
         currentAudioPlayer = audio;
         isAiSpeaking = true;
-        statusText.textContent = 'Si Swara lagi matur...';
-        mascotMicLabel.textContent = 'Si Swara lagi matur...';
+        statusText.textContent = 'Si Swara sedang bicara...';
+        mascotMicLabel.textContent = 'Si Swara sedang bicara...';
         mascotMicIcon.textContent = 'volume_up';
         startLipSync();
 
@@ -496,8 +496,8 @@
     function onAiAudioComplete() {
         isAiSpeaking = false;
         stopLipSync();
-        statusText.textContent = 'Aktif · Tutor Wicara Basa Jawa';
-        mascotMicLabel.textContent = 'Ketuk Si Swara kanggo wicara';
+        statusText.textContent = 'Aktif · Tutor Bicara Bahasa Jawa';
+        mascotMicLabel.textContent = 'Ketuk Si Swara untuk bicara';
         mascotMicIcon.textContent = 'mic';
 
         // Jika handsfree aktif, otomatis nyalakan kembali mic setelah jeda 450ms
@@ -553,15 +553,15 @@
             mascotMicBadge.classList.remove('bg-primary-50', 'text-primary-700', 'border-primary-200/80');
             mascotMicBadge.classList.add('bg-red-50', 'text-red-700', 'border-red-200');
             mascotMicIcon.textContent = 'stop_circle';
-            mascotMicLabel.textContent = 'Mirengaken... (Ketuk kanggo mandheg)';
-            statusText.textContent = 'Kula mirengaken...';
+            mascotMicLabel.textContent = 'Mendengarkan... (Ketuk untuk berhenti)';
+            statusText.textContent = 'Saya sedang mendengarkan...';
             setMascotMood('neutral');
 
             setupSilenceDetector(stream);
 
         } catch (err) {
             console.warn('Microphone error:', err);
-            mascotMicLabel.textContent = 'Mic ora diidini. Gunakna form ketik.';
+            mascotMicLabel.textContent = 'Mikrofon tidak diizinkan. Gunakan form ketik.';
             showTextInputMode();
         }
     }
@@ -607,8 +607,8 @@
         mascotMicBadge.classList.remove('bg-red-50', 'text-red-700', 'border-red-200');
         mascotMicBadge.classList.add('bg-primary-50', 'text-primary-700', 'border-primary-200/80');
         mascotMicIcon.textContent = 'hourglass_empty';
-        mascotMicLabel.textContent = 'Si Swara lagi mikir wangsulan...';
-        statusText.textContent = 'Mikir rumiyin...';
+        mascotMicLabel.textContent = 'Si Swara sedang memikirkan jawaban...';
+        statusText.textContent = 'Sedang berpikir...';
         setMascotMood('thinking');
 
         try {
@@ -685,8 +685,8 @@
             console.error('Voice tutor interact error:', err);
             isProcessing = false;
             setMascotMood('neutral');
-            mascotMicLabel.textContent = 'Gagal ngirim audio. Mangga cobi malih.';
-            statusText.textContent = 'Aktif · Tutor Wicara Basa Jawa';
+            mascotMicLabel.textContent = 'Gagal mengirim audio. Silakan coba lagi.';
+            statusText.textContent = 'Aktif · Tutor Bicara Bahasa Jawa';
         }
     }
 

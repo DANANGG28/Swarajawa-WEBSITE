@@ -165,7 +165,7 @@
                     
                     const susunanInput = createInput(kunci.susunan.join(', '), (val) => {
                         kunci.susunan = val.split(',').map(s => s.trim()).filter(s => s);
-                    }, 'Contoh: ibu, menyang, pasar');
+                    }, 'Contoh: ibu, ke, pasar');
                     kunciDiv.appendChild(susunanInput);
                     container.appendChild(kunciDiv);
                 }

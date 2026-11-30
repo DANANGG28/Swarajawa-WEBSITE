@@ -290,7 +290,7 @@
     </main>
 
     <footer class="w-full py-6 text-center font-body-sm text-body-sm text-on-surface-variant">
-        &copy; 2026 SINAU APP. Platform Pasinaon Basa Jawa.
+        &copy; 2026 SINAU APP. Platform Pembelajaran Bahasa Jawa.
     </footer>
 </body>
 </html>

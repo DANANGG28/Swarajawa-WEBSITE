@@ -4,7 +4,7 @@
     @if (! $soal)
         <div class="w-full bg-white rounded-2xl p-10 text-center border border-gray-100 shadow-sm flex flex-col items-center justify-center">
             <span class="material-symbols-outlined text-[48px] text-gray-400">mic</span>
-            <h2 class="font-heading text-heading font-bold text-on-surface mt-3">Belum ada soal kuis wicara</h2>
+            <h2 class="font-heading text-heading font-bold text-on-surface mt-3">Belum ada soal kuis bicara</h2>
             <p class="font-body text-body text-gray-500 mt-1">Selesaikan level sebelumnya atau hubungi guru untuk menambah soal.</p>
             <a href="{{ route('siswa.dashboard') }}" class="inline-flex items-center gap-2 mt-5 rounded-full bg-primary-600 hover:bg-primary-700 text-on-primary px-6 py-3 font-body text-body font-bold transition shadow-sm">Kembali ke Beranda</a>
         </div>
@@ -162,7 +162,7 @@
                     if (micIcon) micIcon.textContent = 'stop';
                     btnMic.classList.remove('bg-primary-600');
                     btnMic.classList.add('bg-error');
-                    statusMic.textContent = 'Nyemak swara panjenengan...';
+                    statusMic.textContent = 'Mendengarkan suara Anda...';
                     timer = setInterval(() => {
                         seconds = Math.min(seconds + 1, 10);
                         timerEl.textContent = `00:0${seconds} / 00:10`;

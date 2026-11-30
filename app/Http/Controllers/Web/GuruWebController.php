@@ -517,7 +517,7 @@ class GuruWebController extends Controller
         $level = LevelMateri::findOrFail($levelId);
 
         return view('guru.soal-create', [
-            'judul' => 'Tambah Soal Anyar',
+            'judul' => 'Tambah Soal Baru',
             'subjudul' => "Level {$level->urutan} — {$level->nama_materi}",
             'role' => 'guru',
             'active' => 'topik',

@@ -113,7 +113,7 @@
             </div>
             <div>
                 <h1 class="text-base font-black tracking-tight text-primary uppercase leading-none">SINAU APP</h1>
-                <span class="text-[9px] font-extrabold uppercase tracking-widest text-primary-600 block mt-0.5">Platform Pasinaon</span>
+                <span class="text-[9px] font-extrabold uppercase tracking-widest text-primary-600 block mt-0.5">Platform Pembelajaran</span>
             </div>
         </div>
         <div class="flex items-center gap-2">
@@ -249,7 +249,7 @@
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" viewBox="0 0 24 24"><rect height="11" rx="2" ry="2" width="18" x="3" y="11"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
                                     </span>
                                 @else
-                                    <span class="shrink-0 w-11 h-11 rounded-xl bg-white/10 border border-white/20 text-white flex items-center justify-center" title="Unit iki">
+                                    <span class="shrink-0 w-11 h-11 rounded-xl bg-white/10 border border-white/20 text-white flex items-center justify-center" title="Unit ini">
                                         <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
                                     </span>
                                 @endif
@@ -326,7 +326,7 @@
                         </section>
                     @empty
                         <div class="bg-white rounded-[28px] p-8 text-center text-slate-500 font-bold border-2 border-slate-200 sj-card">
-                            Belum ada unit materi sing kasedhiya.
+                            Belum ada unit materi yang tersedia.
                         </div>
                     @endforelse
                 </div>
@@ -358,7 +358,7 @@
                     </div>
                 </div>
 
-                <!-- Latihan Ngomong -->
+                <!-- Latihan Bicara -->
                 <section class="bg-white rounded-[32px] p-5 border-2 border-slate-200 sj-card sj-card-hover space-y-4" data-purpose="speaking-practice">
                     <div class="flex items-center gap-2">
                         <div class="w-7 h-7 rounded-lg bg-pink-100 text-pink-600 flex items-center justify-center">
@@ -368,7 +368,7 @@
                                 <line x1="12" x2="12" y1="19" y2="22"></line>
                             </svg>
                         </div>
-                        <h3 class="text-base font-black text-slate-900">Latihan Ngomong</h3>
+                        <h3 class="text-base font-black text-slate-900">Latihan Bicara</h3>
                     </div>
                     <a href="{{ route('kuis.latihan-ngomong') }}" class="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-black transition-all shadow-md shadow-brand-600/30 active:scale-95">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" viewBox="0 0 24 24">
@@ -376,7 +376,7 @@
                             <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
                             <line x1="12" x2="12" y1="19" y2="22"></line>
                         </svg>
-                        <span>Mulai Latihan Ngomong</span>
+                        <span>Mulai Latihan Bicara</span>
                     </a>
                 </section>
 
@@ -432,7 +432,7 @@
                             </svg>
                         </div>
                         <div class="bg-brand-50 border border-brand-100 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs font-bold text-slate-700 leading-relaxed">
-                            Sugeng rawuh! Takon wae babagan tembung, aksara, utawa unggah-ungguh basa Jawa.
+                            Selamat datang! Tanyakan saja tentang kosakata, aksara, atau tata krama bahasa Jawa.
                         </div>
                     </div>
                     <a href="{{ route('siswa.asisten') }}" class="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-black transition-all shadow-md shadow-brand-600/30 active:scale-95">

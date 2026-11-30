@@ -109,7 +109,7 @@
                                 </div>
                                 <div>
                                     <div class="text-sm font-black tracking-widest text-primary uppercase leading-none">SINAU APP</div>
-                                    <div class="text-[10px] font-bold tracking-widest text-slate-500 uppercase mt-1">Platform Pasinaon Basa Jawa</div>
+                                    <div class="text-[10px] font-bold tracking-widest text-slate-500 uppercase mt-1">Platform Pembelajaran Bahasa Jawa</div>
                                 </div>
                             </div>
                             <div class="text-left sm:text-right">
@@ -180,7 +180,7 @@
                                 <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Diterbitkan Oleh</div>
                                 <div class="w-28 border-t border-brand-200 my-1.5 mx-auto sm:mr-0 sm:ml-auto"></div>
                                 <div class="text-xs sm:text-sm font-black text-primary uppercase tracking-wider">SINAU APP</div>
-                                <div class="text-[10px] font-semibold text-slate-500">Platform Pasinaon Basa Jawa</div>
+                                <div class="text-[10px] font-semibold text-slate-500">Platform Pembelajaran Bahasa Jawa</div>
                             </div>
                         </div>
                     </div>

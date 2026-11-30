@@ -335,7 +335,7 @@
                                 </div>
                                 <div>
                                     <h4 class="font-heading text-sm sm:text-base font-bold text-on-surface">Belum Ada Lencana yang Terbuka</h4>
-                                    <p class="font-body text-xs sm:text-sm text-gray-500 max-w-md mt-1">Selesaikan kuis wicara suara, latihan aksara Jawa, dan tuntaskan unit materi untuk membuka lencana pertamamu!</p>
+                                    <p class="font-body text-xs sm:text-sm text-gray-500 max-w-md mt-1">Selesaikan kuis bicara suara, latihan aksara Jawa, dan tuntaskan unit materi untuk membuka lencana pertamamu!</p>
                                 </div>
                                 <a href="{{ route('siswa.topik') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary-600 text-white font-semibold text-xs hover:bg-primary-700 transition-colors shadow-sm mt-1">
                                     <span class="material-symbols-outlined text-base">play_circle</span>

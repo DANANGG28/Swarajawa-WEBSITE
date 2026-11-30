@@ -295,7 +295,7 @@
             <span class="material-symbols-outlined text-primary-600">spellcheck</span>
             <h3 class="font-heading text-heading font-bold text-on-surface">Konfirmasi Aksara Jawa</h3>
         </div>
-        <p class="font-caption text-caption text-gray-500 mb-4">Priksa asil konversi sadurunge disimpen — manungsa dadi verifikator pungkasan.</p>
+        <p class="font-caption text-caption text-gray-500 mb-4">Periksa hasil konversi sebelum disimpan — manusia menjadi verifikator terakhir.</p>
         <div class="rounded-2xl border border-gray-100 bg-surface-container-low p-6 text-center">
             <div data-aksara-confirm-text class="font-javanese text-4xl leading-loose text-on-surface break-words"></div>
         </div>

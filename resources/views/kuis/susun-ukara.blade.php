@@ -4,23 +4,23 @@
     @if (! $soal)
         <div class="rounded-3xl p-10 text-center border-2 border-gray-200">
             <span class="material-symbols-outlined text-[48px] text-gray-500">segment</span>
-            <h2 class="font-heading text-2xl font-extrabold text-on-surface mt-3">Belum ana soal susun ukara</h2>
-            <p class="font-body text-base text-gray-500 mt-1">Rampungna level sadurunge utawa hubungi guru kanggo nambah soal.</p>
-            <a href="{{ route('siswa.dashboard') }}" class="inline-flex items-center gap-2 mt-6 rounded-2xl bg-primary-600 text-on-primary px-7 py-3 font-body text-base font-bold shadow-[0_4px_0_#5443C9] active:translate-y-[3px] active:shadow-none transition-all">Bali menyang Beranda</a>
+            <h2 class="font-heading text-2xl font-extrabold text-on-surface mt-3">Belum ada soal susun kalimat</h2>
+            <p class="font-body text-base text-gray-500 mt-1">Selesaikan level sebelumnya atau hubungi guru untuk menambah soal.</p>
+            <a href="{{ route('siswa.dashboard') }}" class="inline-flex items-center gap-2 mt-6 rounded-2xl bg-primary-600 text-on-primary px-7 py-3 font-body text-base font-bold shadow-[0_4px_0_#5443C9] active:translate-y-[3px] active:shadow-none transition-all">Kembali ke Beranda</a>
         </div>
     @else
         <div class="flex flex-col gap-8 md:gap-10">
             <section class="flex flex-col gap-4">
                 <div class="inline-flex items-center gap-2 self-start rounded-full bg-primary-fixed/60 px-3.5 py-1.5 text-primary-700">
                     <span class="material-symbols-outlined icon-fill text-[18px]">segment</span>
-                    <span class="font-label-upper text-sm uppercase tracking-widest font-bold">Susun Ukara</span>
+                    <span class="font-label-upper text-sm uppercase tracking-widest font-bold">Susun Kalimat</span>
                 </div>
 
                 <h1 class="font-display text-2xl md:text-3xl font-extrabold text-on-surface leading-snug">
                     {{ $soal['pertanyaan'] }}
                 </h1>
 
-                <button id="btn-tts" type="button" aria-label="Rungokna ukara"
+                <button id="btn-tts" type="button" aria-label="Dengarkan kalimat"
                     class="flex items-center gap-3 rounded-2xl border-2 border-gray-200 bg-surface-container-lowest px-5 py-4 shadow-sm hover:border-primary-400 transition-colors max-w-lg text-left">
                     <span class="material-symbols-outlined icon-fill text-[28px] text-primary-600 shrink-0">volume_up</span>
                     <span class="flex flex-col items-stretch min-w-0">
@@ -32,7 +32,7 @@
 
             <section class="flex flex-col gap-6">
                 <div class="flex flex-col">
-                    <span id="placeholder" class="font-body text-base text-gray-400 pb-3">Pencet tembung ing ngisor iki kanggo nyusun ukara...</span>
+                    <span id="placeholder" class="font-body text-base text-gray-400 pb-3">Tekan kata di bawah ini untuk menyusun kalimat...</span>
                     <div class="border-t-2 border-gray-200"></div>
                     <div id="zona-ukara" data-dropzone
                         class="flex flex-wrap items-center justify-center gap-3 min-h-[72px] py-1 transition-colors"></div>
@@ -223,7 +223,7 @@
                             level_berikutnya: res.level_berikutnya,
                             next_url: res.next_url,
                             next_level_url: res.next_level_url,
-                            title: res.benar ? 'Ukara Bener!' : ''
+                            title: res.benar ? 'Kalimat Benar!' : ''
                         });
                     }
                 } catch (e) {

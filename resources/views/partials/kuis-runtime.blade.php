@@ -128,14 +128,14 @@
             iconEl.textContent = isBenar ? 'verified' : 'cancel';
         }
         if (statusTextEl) {
-            statusTextEl.textContent = isBenar ? 'Leres Sanget!' : 'Durung Pas!';
+            statusTextEl.textContent = isBenar ? 'Tepat Sekali!' : 'Belum Tepat!';
         }
         if (titleEl) {
             if (isBenar) {
-                titleEl.textContent = opts.title || 'Jawabanmu Bener!';
+                titleEl.textContent = opts.title || 'Jawabanmu Benar!';
                 titleEl.classList.remove('hidden');
             } else {
-                // Hapus text biasa "Durung Pas!" agar tidak duplikat dengan status badge
+                // Hapus text biasa "Belum Tepat!" agar tidak duplikat dengan status badge
                 titleEl.textContent = '';
                 titleEl.classList.add('hidden');
             }
@@ -148,7 +148,7 @@
 
         if (skorEl) skorEl.textContent = (opts.skor ?? 0) + '/100';
         if (expEl) expEl.textContent = '+' + (opts.exp_didapat ?? 0) + ' XP';
-        if (streakEl) streakEl.textContent = (opts.current_streak ?? 0) + ' Dina';
+        if (streakEl) streakEl.textContent = (opts.current_streak ?? 0) + ' hari';
 
         // Kunci Jawaban / Penjelasan Box
         const kunciBox = document.getElementById('modal-kunci-box');
@@ -174,8 +174,8 @@
                 if (bonusExpEl) bonusExpEl.textContent = opts.reward_exp ?? 0;
                 if (nextLevelTextEl) {
                     nextLevelTextEl.innerHTML = opts.level_berikutnya
-                        ? `Level sabanjure <strong>${opts.level_berikutnya}</strong> saiki wis kabukak.`
-                        : 'Kabeh materi ing level iki wis rampung 100%!';
+                        ? `Level berikutnya <strong>${opts.level_berikutnya}</strong> sekarang sudah terbuka.`
+                        : 'Semua materi di level ini sudah selesai 100%!';
                 }
                 levelBanner.classList.remove('hidden');
             } else {

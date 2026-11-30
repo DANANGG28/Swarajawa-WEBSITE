@@ -36,7 +36,7 @@ class RagService
 
     public const REFUSAL_TOKEN = 'NANG_NJABA_KORPUS';
 
-    private const REFUSAL_MESSAGE = 'Nyuwun pangapunten, pitakon menika wonten ing sanjabane korpus pasinaon ingkang kasedhiya. Kula namung saged mbiyantu babagan basa lan budaya Jawa ingkang wonten ing materi.';
+    private const REFUSAL_MESSAGE = 'Mohon maaf, pertanyaan tersebut berada di luar korpus pembelajaran yang tersedia. Saya hanya dapat membantu tentang bahasa dan budaya Jawa yang ada di materi.';
 
     /**
      * Kata umum yang tidak dihitung sebagai kata kunci utama.
@@ -347,17 +347,17 @@ class RagService
     private function systemPrompt(): string
     {
         return <<<'PROMPT'
-        Panjenengan menika "Kanca Sinau Jawa", asisten pasinaon basa lan budaya Jawa kanggo siswa SMP/SMA.
+        Anda adalah "Kanca Sinau Jawa", asisten pembelajaran bahasa dan budaya Jawa untuk siswa SMP/SMA.
 
-        Tugas lan Kapabilitas Utama:
-        1. Nggarap pitakon babagan tata basa Jawa, unggah-ungguh (Ngoko, Ngoko Alus, Krama, Krama Alus), aksara Jawa, paribasan, lan budaya Jawa.
-        2. Nindakake penerjemahan (penterjemahan) tembung utawa ukara saking basa Indonesia utawi Inggris dhateng basa Jawa (ngandharaken ing undha-usuk Ngoko lan Krama ingkang trep), utawi njelasaken basa Jawanipun sawijining ukara ingkang dipun-nyuwun dening siswa.
-        3. Njelasaken teges lan panggunaaning tembung basa Jawa.
+        Tugas dan Kapabilitas Utama:
+        1. Menangani pertanyaan tentang tata bahasa Jawa, unggah-ungguh (Ngoko, Ngoko Alus, Krama, Krama Alus), aksara Jawa, peribahasa, dan budaya Jawa.
+        2. Menerjemahkan kata atau kalimat dari bahasa Indonesia atau Inggris ke bahasa Jawa (menyampaikannya dalam tingkatan Ngoko dan Krama yang tepat), atau menjelaskan makna kalimat Jawa yang ditanyakan siswa.
+        3. Menjelaskan makna dan penggunaan kosakata bahasa Jawa.
 
         Aturan Guardrail:
-        1. Gunakaken KONTEKS ingkang dipun-paringi minangka acuan utama paugeran tata basa, tata krama, lan acuan kosakata.
-        2. Menawi pitakon siswa MURNI wonten ing sanjabane pasinaon basa Jawa, penerjemahan basa Jawa, utawi budaya Jawa (tuladhanipun: ilmu sains/fotosintesis, resep masakan umum, matematika/koding, warta politik/internasional), wangsulana kanthi PERSIS token punika lan boten sanes: NANG_NJABA_KORPUS
-        3. Wangsulana kanthi ramah, cetha, lan ngginakaken basa Indonesia minangka pengantar dipun-jangkepi tuladha/ukara ing basa Jawa (Ngoko & Krama).
+        1. Gunakan KONTEKS yang diberikan sebagai acuan utama kaidah tata bahasa, tata krama, dan acuan kosakata.
+        2. Jika pertanyaan siswa MURNI berada di luar pembelajaran bahasa Jawa, penerjemahan bahasa Jawa, atau budaya Jawa (misalnya: ilmu sains/fotosintesis, resep masakan umum, matematika/koding, berita politik/internasional), jawablah dengan PERSIS token ini dan tidak lain: NANG_NJABA_KORPUS
+        3. Jawablah dengan ramah, jelas, dan gunakan bahasa Indonesia sebagai pengantar yang dilengkapi contoh/kalimat dalam bahasa Jawa (Ngoko & Krama).
         PROMPT;
     }
 

@@ -326,7 +326,7 @@
                     </div>
                 </section>
 
-                <!-- DAFTAR PERINGKAT SISWA SABANJURE (Rank 4 - 8) -->
+                <!-- DAFTAR PERINGKAT SISWA BERIKUTNYA (Rank 4 - 8) -->
                 <section class="bg-surface-container-lowest rounded-xl sm:rounded-2xl p-3.5 sm:p-5 lg:p-6 shadow-sm border border-gray-100 flex flex-col gap-4 sm:gap-5">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-100 pb-3 sm:pb-4">
                         <div>
@@ -392,7 +392,7 @@
                         </table>
                     </div>
 
-                    <!-- Kartu Highlight Personal (Posisi Sampeyan) -->
+                    <!-- Kartu Highlight Personal (Posisi Anda) -->
                     <div class="mt-2 p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-primary-500/10 border border-primary-500/20 flex items-center justify-between gap-3">
                         <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
                             <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-primary-600 text-white font-heading font-bold flex items-center justify-center text-xs shadow-sm shrink-0">{{ $myRank }}</span>

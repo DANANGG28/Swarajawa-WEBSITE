@@ -54,12 +54,12 @@ class KuisSesiController extends Controller
 
     public function susunUkara(): View|RedirectResponse
     {
-        return $this->render('kuis.susun-ukara', Soal::TIPE_SUSUN_KALIMAT, 'Susun Ukara');
+        return $this->render('kuis.susun-ukara', Soal::TIPE_SUSUN_KALIMAT, 'Susun Kalimat');
     }
 
     public function wicaraAudio(): View|RedirectResponse
     {
-        return $this->render('kuis.wicara-audio', Soal::TIPE_KUIS_SUARA, 'Kuis Wicara (STS)');
+        return $this->render('kuis.wicara-audio', Soal::TIPE_KUIS_SUARA, 'Kuis Bicara (STS)');
     }
 
     public function speakToText(): View|RedirectResponse
@@ -224,7 +224,7 @@ class KuisSesiController extends Controller
                 ->with('error', 'Lengkapi data diri (Kelas dan NIS) Anda terlebih dahulu sebelum memulai latihan.');
         }
 
-        return $this->render('kuis.latihan-ngomong', Soal::TIPE_KUIS_SUARA, 'Latihan Ngomong');
+        return $this->render('kuis.latihan-ngomong', Soal::TIPE_KUIS_SUARA, 'Latihan Bicara');
     }
 
     /**

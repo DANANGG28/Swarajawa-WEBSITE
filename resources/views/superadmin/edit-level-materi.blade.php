@@ -47,7 +47,7 @@
                         </span>
                     </div>
                     <p class="font-body text-body text-white/90">
-                        Ubah jeneng materi pembelajaran, urutan level, reward EXP, lan katrangan materi kuis.
+                        Ubah nama materi pembelajaran, urutan level, reward EXP, dan keterangan materi kuis.
                     </p>
                 </div>
             </div>
@@ -102,7 +102,7 @@
                                 </option>
                             @endforeach
                         </select>
-                        <span class="font-caption text-xs text-gray-400">Unit iki bakal kagabung ing topik sing dipilih.</span>
+                        <span class="font-caption text-xs text-gray-400">Unit ini akan tergabung ke topik yang dipilih.</span>
                         @error('topik_id')
                             <span class="text-error text-xs font-caption">{{ $message }}</span>
                         @enderror

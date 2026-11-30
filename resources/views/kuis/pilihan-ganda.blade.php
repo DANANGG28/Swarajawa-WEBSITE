@@ -4,9 +4,9 @@
     @if (! $soal)
         <div class="rounded-3xl p-10 text-center border-2 border-gray-200">
             <span class="material-symbols-outlined text-[48px] text-gray-500">quiz</span>
-            <h2 class="font-heading text-2xl font-extrabold text-on-surface mt-3">Belum ana soal pilihan ganda</h2>
-            <p class="font-body text-base text-gray-500 mt-1">Rampungna level sadurunge utawa hubungi guru kanggo nambah soal.</p>
-            <a href="{{ route('siswa.dashboard') }}" class="inline-flex items-center gap-2 mt-6 rounded-2xl bg-primary-600 text-on-primary px-7 py-3 font-body text-base font-bold shadow-[0_4px_0_#5443C9] active:translate-y-[3px] active:shadow-none transition-all">Bali menyang Beranda</a>
+            <h2 class="font-heading text-2xl font-extrabold text-on-surface mt-3">Belum ada soal pilihan ganda</h2>
+            <p class="font-body text-base text-gray-500 mt-1">Selesaikan level sebelumnya atau hubungi guru untuk menambah soal.</p>
+            <a href="{{ route('siswa.dashboard') }}" class="inline-flex items-center gap-2 mt-6 rounded-2xl bg-primary-600 text-on-primary px-7 py-3 font-body text-base font-bold shadow-[0_4px_0_#5443C9] active:translate-y-[3px] active:shadow-none transition-all">Kembali ke Beranda</a>
         </div>
     @else
         <div class="flex flex-col gap-8 md:gap-10">
@@ -129,7 +129,7 @@
                             level_berikutnya: res.level_berikutnya,
                             next_url: res.next_url,
                             next_level_url: res.next_level_url,
-                            title: res.benar ? 'Jawabanmu Bener!' : ''
+                            title: res.benar ? 'Jawabanmu Benar!' : ''
                         });
                     }
 

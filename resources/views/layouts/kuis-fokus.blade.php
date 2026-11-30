@@ -9,7 +9,7 @@
 <body class="bg-surface-container-lowest font-body text-on-surface antialiased min-h-screen flex flex-col">
     <header class="sticky top-0 z-50 bg-surface-container-lowest/95 backdrop-blur-xl border-b border-gray-200">
         <div class="max-w-3xl mx-auto px-4 md:px-6 h-16 md:h-20 flex items-center gap-3 md:gap-5">
-            <a href="{{ route('siswa.dashboard') }}" aria-label="Metu saka latihan"
+            <a href="{{ route('siswa.dashboard') }}" aria-label="Keluar dari latihan"
                 class="w-10 h-10 rounded-full flex items-center justify-center text-gray-500 hover:bg-surface-container-high transition-colors shrink-0">
                 <span class="material-symbols-outlined text-[26px]">close</span>
             </a>

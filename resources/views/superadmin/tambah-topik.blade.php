@@ -17,7 +17,7 @@
                 </div>
                 <div>
                     <h3 class="font-heading text-lg font-bold text-on-surface">Tambah Topik Baru</h3>
-                    <p class="font-body text-xs text-gray-500 mt-0.5">Topik dadi kelompok paling dhuwur; saben topik bisa ngemot pirang-pirang unit.</p>
+                    <p class="font-body text-xs text-gray-500 mt-0.5">Topik menjadi kelompok paling atas; setiap topik bisa memuat beberapa unit.</p>
                 </div>
             </div>
 
@@ -26,7 +26,7 @@
 
                 <label class="flex flex-col gap-1.5">
                     <span class="font-label-upper text-label-upper uppercase tracking-wider text-gray-700 font-semibold">Nama Topik <span class="text-error">*</span></span>
-                    <input type="text" name="nama" value="{{ old('nama') }}" required placeholder="Contoh: Basa Jawa Saben Dina"
+                    <input type="text" name="nama" value="{{ old('nama') }}" required placeholder="Contoh: Bahasa Jawa Setiap Hari"
                            class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 font-body text-sm outline-none focus:border-primary-500 focus:bg-white transition-all">
                     @error('nama')<span class="text-error text-xs font-caption">{{ $message }}</span>@enderror
                 </label>
@@ -42,7 +42,7 @@
 
                 <label class="flex flex-col gap-1.5">
                     <span class="font-label-upper text-label-upper uppercase tracking-wider text-gray-700 font-semibold">Deskripsi</span>
-                    <textarea name="deskripsi" rows="3" placeholder="Katerangan ringkes babagan topik iki..."
+                    <textarea name="deskripsi" rows="3" placeholder="Keterangan ringkas tentang topik ini..."
                               class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 font-body text-sm outline-none focus:border-primary-500 focus:bg-white transition-all">{{ old('deskripsi') }}</textarea>
                     @error('deskripsi')<span class="text-error text-xs font-caption">{{ $message }}</span>@enderror
                 </label>

@@ -253,7 +253,7 @@
                 </section>
             </div>
 
-            <!-- FITUR UTAMA PASINAON (Bento Grid) -->
+            <!-- FITUR UTAMA PEMBELAJARAN (Bento Grid) -->
             <section class="max-w-[1200px] mx-auto px-4 sm:px-margin py-20 w-full" id="fitur">
                 <div class="text-center max-w-2xl mx-auto mb-14 reveal-up">
                     <h2 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">
@@ -333,7 +333,7 @@
                                     <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"></path>
                                     <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"></path>
                                 </svg>
-                                <span>Teknologi AI Pengenalan Wicara</span>
+                                <span>Teknologi AI Pengenalan Bicara</span>
                             </div>
                             <h3 class="font-headline-md text-headline-md text-on-surface">Latihan Bicara dengan Suara Asli Dialek Jawa</h3>
                             <p class="font-body-sm text-body-sm text-on-surface-variant">
@@ -707,7 +707,7 @@
                 <div class="flex flex-col gap-space-sm">
                     <span class="font-label-lg text-label-lg text-surface font-bold">Fitur Pembelajaran</span>
                     <div class="flex flex-col gap-space-xs font-body-sm text-body-sm text-surface-dim">
-                        <a class="hover:text-surface-bright transition-colors py-1" href="#wicara">AI Pengenalan Wicara</a>
+                        <a class="hover:text-surface-bright transition-colors py-1" href="#wicara">AI Pengenalan Bicara</a>
                         <a class="hover:text-surface-bright transition-colors py-1" href="#simulasi">Latihan Interaktif</a>
                         <a class="hover:text-surface-bright transition-colors py-1" href="#alur">Tantangan Harian</a>
                         <a class="hover:text-surface-bright transition-colors py-1" href="{{ route('sertifikat.cek') }}">Verifikasi Sertifikat</a>

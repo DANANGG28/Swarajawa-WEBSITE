@@ -152,7 +152,7 @@
         </div>
 
         <!-- Tombol Kembali ke Beranda -->
-        <a href="{{ route('siswa.dashboard') }}" title="Bali menyang Beranda" class="w-10 h-10 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-primary-700 flex items-center justify-center transition-all active:scale-95 shadow-sm">
+        <a href="{{ route('siswa.dashboard') }}" title="Kembali ke Beranda" class="w-10 h-10 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-primary-700 flex items-center justify-center transition-all active:scale-95 shadow-sm">
             <span class="material-symbols-outlined text-[20px]">arrow_back</span>
         </a>
     </header>
@@ -170,7 +170,7 @@
                     </button>
                     <span class="font-heading text-sm font-bold text-on-surface">Riwayat Obrolan</span>
                 </div>
-                <a href="{{ route('siswa.dashboard') }}" title="Bali menyang Beranda" class="w-8 h-8 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-primary-700 flex items-center justify-center transition-all active:scale-95">
+                <a href="{{ route('siswa.dashboard') }}" title="Kembali ke Beranda" class="w-8 h-8 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-primary-700 flex items-center justify-center transition-all active:scale-95">
                     <span class="material-symbols-outlined text-[18px]">home</span>
                 </a>
             </div>
@@ -179,7 +179,7 @@
             <button type="button" data-action="chat-baru"
                 class="flex items-center justify-center gap-2 w-full py-2.5 px-4 bg-primary-700 hover:bg-primary text-white rounded-xl font-body text-xs font-bold shadow-sm transition-all active:scale-95">
                 <span class="material-symbols-outlined text-[18px]">add</span>
-                <span>Obrolan Anyar</span>
+                <span>Obrolan Baru</span>
             </button>
 
             <!-- Daftar Riwayat Obrolan Mobile -->
@@ -209,7 +209,7 @@
             <aside class="hidden lg:flex lg:flex-col lg:w-72 shrink-0 justify-between bg-surface-container-lowest rounded-2xl p-4 shadow-sm border border-surface-container h-[calc(100vh-4rem)] lg:sticky lg:top-4 z-10">
                 <div class="flex flex-col gap-4 overflow-hidden">
                     <div class="flex items-center gap-2 pb-3 border-b border-surface-container">
-                        <a href="{{ route('siswa.dashboard') }}" title="Bali menyang Beranda"
+                        <a href="{{ route('siswa.dashboard') }}" title="Kembali ke Beranda"
                             class="w-8 h-8 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-primary-700 flex items-center justify-center transition-all active:scale-95">
                             <span class="material-symbols-outlined text-[18px]">arrow_back</span>
                         </a>
@@ -219,7 +219,7 @@
                     <button type="button" data-action="chat-baru"
                         class="flex items-center justify-center gap-2 w-full py-2.5 px-4 bg-primary-700 hover:bg-primary text-white rounded-xl font-body text-xs font-bold shadow-sm transition-all active:scale-95">
                         <span class="material-symbols-outlined text-[18px]">add</span>
-                        <span>Obrolan Anyar</span>
+                        <span>Obrolan Baru</span>
                     </button>
 
                     <div class="flex flex-col gap-1 overflow-y-auto pr-1 text-on-surface chat-history-list" id="sidebar-chat-history">
@@ -255,7 +255,7 @@
                         <div class="flex flex-col gap-3 flex-1 min-w-0">
                             <div class="rounded-2xl bg-surface-container-lowest p-4 sm:p-5 shadow-sm text-on-surface border border-surface-container">
                                 <p class="font-body text-xs sm:text-sm leading-relaxed">
-                                    Sugeng rawuh, <strong class="text-primary-700">{{ $userNama }}</strong>! Kula <strong class="text-primary-700">Semar AI</strong>, rencang panjenengan anggenipun sinau Basa Jawi. Sumangga tanglet bab unggah-ungguh basa (Ngoko, Krama, Krama Alus), aksara Jawa, tembung saroja, peribahasa, tuwin kabudayan Jawa.
+                                    Selamat datang, <strong class="text-primary-700">{{ $userNama }}</strong>! Saya <strong class="text-primary-700">Semar AI</strong>, teman belajar Bahasa Jawa Anda. Silakan tanyakan soal unggah-ungguh basa (Ngoko, Krama, Krama Alus), aksara Jawa, tembung saroja, peribahasa, dan budaya Jawa.
                                 </p>
                             </div>
                         </div>
@@ -264,13 +264,13 @@
 
                 <div class="sticky bottom-0 sm:bottom-2 w-full pt-3 pb-2 sm:pb-0 mt-auto bg-surface/90 backdrop-blur-md z-20">
                     <div class="rounded-full bg-surface-container-lowest border border-surface-container p-1.5 pl-3.5 sm:pl-4 pr-1.5 flex items-center gap-2 shadow-lg hover:border-primary-300 transition-colors">
-                        <button type="button" id="micBtn" title="Ketik nganggo swara"
+                        <button type="button" id="micBtn" title="Ketik dengan suara"
                             class="w-9 h-9 rounded-full hover:bg-surface-container text-on-surface-variant hover:text-primary-600 flex items-center justify-center transition-colors shrink-0">
                             <span class="material-symbols-outlined text-[20px]">mic</span>
                         </button>
-                        <input type="text" id="chat-input-field" placeholder="Ketik pitakon basa Jawa ing kene..." autocomplete="off"
+                        <input type="text" id="chat-input-field" placeholder="Ketik pertanyaan bahasa Jawa di sini..." autocomplete="off"
                             class="flex-1 min-w-0 bg-transparent border-none outline-none font-body text-xs sm:text-sm text-on-surface placeholder:text-gray-500 py-1.5">
-                        <button type="button" id="chat-send-btn" title="Kirim pitakon"
+                        <button type="button" id="chat-send-btn" title="Kirim pertanyaan"
                             class="w-9 h-9 rounded-full bg-primary-700 hover:bg-primary disabled:opacity-50 disabled:cursor-not-allowed text-white flex items-center justify-center transition-all active:scale-95 shadow-sm shrink-0">
                             <span class="material-symbols-outlined text-[20px]">send</span>
                         </button>
@@ -430,7 +430,7 @@
                                 </button>
                             </div>
                         `);
-                        node.querySelector('[data-judul]').textContent = judul || 'Obrolan anyar';
+                        node.querySelector('[data-judul]').textContent = judul || 'Obrolan baru';
                         list.prepend(node);
                     });
                 } else {
@@ -571,7 +571,7 @@
 
                 micBtn.addEventListener('click', function () {
                     if (! SR) {
-                        window.alert('Fitur swara ora kasedhiya ing browser iki. Tulisen manual wae.');
+                        window.alert('Fitur suara tidak tersedia di browser ini. Tulis manual saja.');
                         return;
                     }
                     if (listening && recognition) {

@@ -186,7 +186,7 @@ class WebDashboardTest extends TestCase
 
         $this->actingAs($admin, 'superadmin')->get('/superadmin/soal/tambah?level_materi_id='.$level->id)
             ->assertOk()
-            ->assertSee('Tambah Soal Anyar');
+            ->assertSee('Tambah Soal Baru');
 
         $this->actingAs($admin, 'superadmin')->get('/superadmin/soal')->assertRedirect(route('superadmin.level-materi'));
     }
@@ -339,7 +339,7 @@ class WebDashboardTest extends TestCase
             ->assertSee('Budi Santoso')
             ->assertSee('Gathutkaca Streak Master')
             ->assertSee('Wasasis Utama')
-            ->assertSee('Wicara Prigel');
+            ->assertSee('Terampil Bicara');
     }
 
     public function test_superadmin_can_create_guru_with_dropdown_status_pegawaian(): void

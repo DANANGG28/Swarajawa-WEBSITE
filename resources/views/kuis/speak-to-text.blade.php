@@ -4,9 +4,9 @@
     @if (! $soal)
         <div class="rounded-3xl p-10 text-center border-2 border-gray-200">
             <span class="material-symbols-outlined text-[48px] text-gray-500">keyboard_voice</span>
-            <h2 class="font-heading text-2xl font-extrabold text-on-surface mt-3">Belum ana soal wicara</h2>
-            <p class="font-body text-base text-gray-500 mt-1">Rampungna level sadurunge utawa hubungi guru kanggo nambah soal.</p>
-            <a href="{{ route('siswa.dashboard') }}" class="inline-flex items-center gap-2 mt-6 rounded-2xl bg-primary-600 text-on-primary px-7 py-3 font-body text-base font-bold shadow-[0_4px_0_#5443C9] active:translate-y-[3px] active:shadow-none transition-all">Bali menyang Beranda</a>
+            <h2 class="font-heading text-2xl font-extrabold text-on-surface mt-3">Belum ada soal bicara</h2>
+            <p class="font-body text-base text-gray-500 mt-1">Selesaikan level sebelumnya atau hubungi guru untuk menambah soal.</p>
+            <a href="{{ route('siswa.dashboard') }}" class="inline-flex items-center gap-2 mt-6 rounded-2xl bg-primary-600 text-on-primary px-7 py-3 font-body text-base font-bold shadow-[0_4px_0_#5443C9] active:translate-y-[3px] active:shadow-none transition-all">Kembali ke Beranda</a>
         </div>
     @else
         <div class="flex flex-col gap-8 md:gap-10">
@@ -22,7 +22,7 @@
                 <button id="btn-tts" type="button"
                     class="mt-6 inline-flex items-center gap-2 rounded-2xl bg-surface-container px-4 py-2.5 text-primary-700 hover:bg-surface-container-high transition-colors">
                     <span class="material-symbols-outlined text-[20px]">volume_up</span>
-                    <span id="tts-label" class="font-body text-sm font-semibold">Rungokna tuladha</span>
+                    <span id="tts-label" class="font-body text-sm font-semibold">Dengarkan contoh</span>
                 </button>
             </div>
 
@@ -30,13 +30,13 @@
                 <div class="relative flex items-center justify-center">
                     <div id="pulse-ring" class="absolute w-32 h-32 rounded-full bg-primary-400/25 opacity-0 pointer-events-none transition-opacity"></div>
                     <div class="absolute w-24 h-24 rounded-full bg-primary-500/10 pointer-events-none"></div>
-                    <button id="btn-mic" type="button" aria-label="Miwiti ngrekam swara"
+                    <button id="btn-mic" type="button" aria-label="Mulai merekam suara"
                         class="relative z-10 w-20 h-20 rounded-full bg-primary-600 text-on-primary shadow-[0_6px_0_#5443C9] flex items-center justify-center transition-all active:translate-y-[3px] active:shadow-none">
                         <span class="material-symbols-outlined text-[38px]">mic</span>
                     </button>
                 </div>
                 <div class="flex items-center gap-2 text-on-surface-variant">
-                    <span id="stt-status" class="font-body text-sm">Ketuk kanggo miwiti ngrekam ucapan</span>
+                    <span id="stt-status" class="font-body text-sm">Ketuk untuk mulai merekam ucapan</span>
                     <span id="wave" class="hidden items-end gap-1">
                         <span class="wave-bar w-1 h-3 bg-primary-600 rounded-full"></span>
                         <span class="wave-bar w-1 h-5 bg-primary-600 rounded-full"></span>
@@ -49,10 +49,10 @@
 
             <div class="rounded-3xl border-2 border-gray-200 bg-surface-container-lowest p-5 shadow-sm">
                 <div class="flex items-center justify-between mb-2">
-                    <span class="font-label-upper text-xs uppercase tracking-widest font-bold text-gray-500">Asil Transkripsi</span>
+                    <span class="font-label-upper text-xs uppercase tracking-widest font-bold text-gray-500">Hasil Transkripsi</span>
                     <span id="stt-badge" class="hidden rounded-full bg-yellow-300/50 px-2.5 py-1 text-[11px] font-bold text-tertiary">Mode mock</span>
                 </div>
-                <textarea id="jawaban" rows="2" placeholder="Asil transkripsi bakal katon ing kene, utawa tulisen manual..."
+                <textarea id="jawaban" rows="2" placeholder="Hasil transkripsi akan tampil di sini, atau tulis manual..."
                     class="w-full resize-none bg-transparent font-body text-lg font-semibold text-on-surface outline-none placeholder:text-gray-400"></textarea>
             </div>
 
@@ -151,7 +151,7 @@
                     // abaikan — swara mung pambantu
                 } finally {
                     ttsBtn.dataset.loading = '0';
-                    ttsLabel.textContent = 'Rungokna tuladha';
+                    ttsLabel.textContent = 'Dengarkan contoh';
                 }
             });
 
@@ -165,7 +165,7 @@
                 micBtn.classList.toggle('bg-secondary', active);
                 micBtn.classList.toggle('bg-primary-600', ! active);
                 micBtn.classList.toggle('shadow-[0_6px_0_#5443C9]', ! active);
-                if (active) status.textContent = 'Nyemak swara panjenengan...';
+                if (active) status.textContent = 'Mendengarkan suara Anda...';
             }
 
             async function startRecording() {
@@ -213,7 +213,7 @@
                         await startRecording();
                     }
                 } catch (e) {
-                    alert('Mikrofon ora kasedhiya. Tulisen manual wae.');
+                    alert('Mikrofon tidak tersedia. Tulis manual saja.');
                 }
             });
         </script>

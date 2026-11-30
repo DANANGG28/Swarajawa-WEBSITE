@@ -208,9 +208,9 @@ class SpeakingExerciseController extends Controller
         $opsi = $soal->opsi_jawaban ?? [];
 
         return match ($kategori) {
-            PenilaianUcapanService::BENAR => (string) ($opsi['respons_benar'] ?? 'Pinter! Pangucapanmu wis bener.'),
-            PenilaianUcapanService::HAMPIR_BENAR => (string) ($opsi['respons_hampir_benar'] ?? 'Hampir bener, coba dibaleni maneh ya.'),
-            default => (string) ($opsi['respons_salah'] ?? "Durung pas. Sing bener: \"{$referensi}\". Ayo dicoba maneh."),
+            PenilaianUcapanService::BENAR => (string) ($opsi['respons_benar'] ?? 'Pintar! Pengucapanmu sudah benar.'),
+            PenilaianUcapanService::HAMPIR_BENAR => (string) ($opsi['respons_hampir_benar'] ?? 'Hampir benar, coba diulangi lagi ya.'),
+            default => (string) ($opsi['respons_salah'] ?? "Belum tepat. Yang benar: \"{$referensi}\". Ayo coba lagi."),
         };
     }
 }

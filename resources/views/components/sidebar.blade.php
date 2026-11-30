@@ -27,7 +27,7 @@
         ],
         [
             'key' => 'latihan-ngomong',
-            'label' => 'Latihan Ngomong',
+            'label' => 'Latihan Bicara',
             'url' => route('kuis.latihan-ngomong'),
             'alias' => ['wicara', 'ngomong', 'speech'],
             'svg' => '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" x2="12" y1="19" y2="22"></line>',
@@ -81,7 +81,7 @@
      Hanya menyisakan ikon dengan susunan:
      1. Beranda
      2. Papan Peringkat
-     3. Latihan Ngomong
+     3. Latihan Bicara
      4. Tanya Bahasa AI
      5. Pengaturan Profil
 =========================================== -->
@@ -116,7 +116,7 @@
             </div>
             <div>
                 <h1 class="text-xl font-black tracking-tight text-primary uppercase leading-none">SINAU APP</h1>
-                <span class="text-[10px] font-extrabold uppercase tracking-widest text-primary-600 mt-1 block">Platform Pasinaon</span>
+                <span class="text-[10px] font-extrabold uppercase tracking-widest text-primary-600 mt-1 block">Platform Pembelajaran</span>
             </div>
         </div>
 

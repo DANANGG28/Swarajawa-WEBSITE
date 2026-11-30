@@ -44,9 +44,9 @@ class StsService
         $benar = $skor !== null && $skor >= 70;
 
         $balasan = match (true) {
-            $transcript === null => 'Nyuwun pangapunten, swantenipun dereng saged dipunmirengaken. Sumangga dipuncobi malih.',
-            $benar => 'Sae sanget! Pangucapan panjenengan sampun leres.',
-            default => 'Dereng leres, sumangga dipunulang malih kanthi lafal ingkang cetha.',
+            $transcript === null => 'Mohon maaf, suara Anda belum dapat didengarkan. Silakan coba lagi.',
+            $benar => 'Bagus sekali! Pengucapan Anda sudah benar.',
+            default => 'Belum tepat, silakan ulangi dengan pelafalan yang jelas.',
         };
 
         $tts = $this->tts->synthesize($balasan);

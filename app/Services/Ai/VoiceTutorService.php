@@ -29,7 +29,7 @@ class VoiceTutorService
         $userText = trim($userText);
         if ($userText === '') {
             return [
-                'balasan_teks' => 'Kula boten mireng swanten panjenengan. Coba wicara malih nggih!',
+                'balasan_teks' => 'Saya tidak mendengar suara Anda. Coba bicara lagi ya!',
                 'expression' => 'curious',
                 'suggested_repeat' => null,
                 'vocabulary' => [],

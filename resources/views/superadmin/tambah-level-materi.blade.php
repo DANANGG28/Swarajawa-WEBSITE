@@ -40,7 +40,7 @@
                         </span>
                     </div>
                     <p class="font-body text-body text-white/90">
-                        Buat level materi pembelajaran anyar kanthi urutan, jeneng materi, reward EXP, lan katrangan lengkap.
+                        Buat level materi pembelajaran baru beserta urutan, nama materi, reward EXP, dan keterangan lengkap.
                     </p>
                 </div>
             </div>
@@ -94,7 +94,7 @@
                                 </option>
                             @endforeach
                         </select>
-                        <span class="font-caption text-xs text-gray-400">Unit iki bakal kagabung ing topik sing dipilih.</span>
+                        <span class="font-caption text-xs text-gray-400">Unit ini akan tergabung ke topik yang dipilih.</span>
                         @error('topik_id')
                             <span class="text-error text-xs font-caption">{{ $message }}</span>
                         @enderror

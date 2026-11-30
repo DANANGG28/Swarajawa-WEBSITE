@@ -113,7 +113,7 @@
             <div class="flex items-center gap-2 text-xs font-body">
                 <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary-50 text-primary-700 font-bold border border-primary-100">
                     <span class="material-symbols-outlined text-[16px]">topic</span>
-                    Unit saka topik: {{ $filterTopik?->nama ?? '#' . $filterTopikId }}
+                    Unit dari topik: {{ $filterTopik?->nama ?? '#' . $filterTopikId }}
                 </span>
                 <a href="{{ route('superadmin.level-materi') }}" class="inline-flex items-center gap-1 text-gray-500 hover:text-primary-600 font-semibold">
                     <span class="material-symbols-outlined text-[16px]">close</span>

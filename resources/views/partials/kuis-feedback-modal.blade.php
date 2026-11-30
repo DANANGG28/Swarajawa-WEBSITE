@@ -11,12 +11,12 @@
         <!-- Status Pill Badge -->
         <div id="modal-status-badge" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl font-heading font-black text-[11px] tracking-wider uppercase mb-1.5 bg-emerald-500 text-white shadow-sm text-center">
             <span id="modal-status-icon" class="material-symbols-outlined text-[16px]">verified</span>
-            <span id="modal-status-text">Leres Sanget!</span>
+            <span id="modal-status-text">Tepat Sekali!</span>
         </div>
 
         <!-- Judul -->
         <h3 id="modal-title" class="font-heading text-lg sm:text-xl font-black text-slate-800 leading-tight text-center">
-            Jawabanmu Bener!
+            Jawabanmu Benar!
         </h3>
 
         <!-- Ringkasan Statistik Tiles -->
@@ -36,7 +36,7 @@
                 <span class="text-[10px] font-extrabold text-primary-600 uppercase tracking-wider text-center">Streak</span>
                 <div class="flex items-center justify-center gap-0.5 text-primary-700 mt-0.5 text-center">
                     <span class="text-xs">🔥</span>
-                    <span id="modal-stat-streak" class="font-heading text-sm sm:text-base font-black text-primary-900 text-center">1 Dina</span>
+                    <span id="modal-stat-streak" class="font-heading text-sm sm:text-base font-black text-primary-900 text-center">1 hari</span>
                 </div>
             </div>
         </div>
@@ -54,10 +54,10 @@
         <div id="modal-level-selesai-banner" class="w-full text-center p-3 rounded-xl bg-emerald-50 text-emerald-900 mb-3 hidden flex flex-col items-center justify-center">
             <div class="font-heading text-xs sm:text-sm font-black flex items-center justify-center gap-1.5 text-emerald-700 text-center">
                 <span class="material-symbols-outlined icon-fill text-[18px] text-emerald-600">military_tech</span>
-                <span>Level Rampung! +<span id="modal-bonus-exp">0</span> Bonus XP!</span>
+                <span>Level Selesai! +<span id="modal-bonus-exp">0</span> Bonus XP!</span>
             </div>
             <p id="modal-level-next-text" class="text-[11px] text-emerald-700 font-semibold mt-0.5 text-center">
-                Level sabanjure saiki wis kabukak.
+                Level berikutnya sekarang sudah terbuka.
             </p>
         </div>
 
@@ -72,7 +72,7 @@
                 <span class="material-symbols-outlined text-[18px]">military_tech</span>
             </a>
             <a id="modal-btn-home" href="{{ route('siswa.dashboard') }}" class="w-full py-2 px-4 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 font-heading font-extrabold text-xs uppercase tracking-wider transition-colors text-center">
-                Bali menyang Beranda
+                Kembali ke Beranda
             </a>
         </div>
 

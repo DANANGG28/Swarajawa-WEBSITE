@@ -75,7 +75,7 @@
         <div class="max-w-3xl mx-auto px-4 sm:px-8 py-6 sm:py-7">
             <!-- Header -->
             <div class="flex items-center gap-3 mb-6">
-                <a href="{{ route('siswa.dashboard') }}" title="Bali menyang beranda"
+                <a href="{{ route('siswa.dashboard') }}" title="Kembali ke beranda"
                    class="w-10 h-10 rounded-xl border-2 border-slate-200 text-slate-500 hover:text-brand-600 hover:border-brand-300 flex items-center justify-center shrink-0 transition-colors cursor-pointer">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 24 24">
                         <line x1="19" y1="12" x2="5" y2="12"></line>
@@ -84,7 +84,7 @@
                 </a>
                 <div class="min-w-0">
                     <h1 class="text-2xl font-black text-slate-900 leading-tight">Pilih Topik</h1>
-                    <p class="text-sm font-bold text-slate-500">Pilih bagian pasinaon sing arep disinaoni.</p>
+                    <p class="text-sm font-bold text-slate-500">Pilih bagian pembelajaran yang ingin dipelajari.</p>
                 </div>
             </div>
 
@@ -112,7 +112,7 @@
                         </div>
                         <div class="min-w-0">
                             <div class="text-lg font-black text-slate-900">Kembali</div>
-                            <div class="text-xs font-bold text-slate-500">Bali menyang topik sadurunge (ora ngganti topik).</div>
+                            <div class="text-xs font-bold text-slate-500">Kembali ke topik sebelumnya (tidak mengganti topik).</div>
                         </div>
                     </div>
                 </a>
@@ -146,7 +146,7 @@
 
                         <a href="{{ route('siswa.topik.pilih', $topik->id) }}"
                            class="mt-5 inline-flex items-center justify-center gap-2 w-full min-h-[44px] py-3 px-4 rounded-2xl text-sm font-black transition-all active:scale-95 {{ $aktif ? 'bg-brand-600 hover:bg-brand-700 text-white shadow-md shadow-brand-600/30' : 'bg-white border-2 border-brand-200 text-brand-600 hover:bg-brand-50' }}">
-                            <span>{{ $aktif ? 'Lanjutkan' : 'Pilih Topik Iki' }}</span>
+                            <span>{{ $aktif ? 'Lanjutkan' : 'Pilih Topik Ini' }}</span>
                         </a>
 
                         @php
