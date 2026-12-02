@@ -283,9 +283,9 @@ class SertifikatFlowTest extends TestCase
             ->assertOk()
             ->assertSee('Download Sertifikat (Terkunci)');
 
-        // Sertifikat lama tetap tersimpan sebagai riwayat dan masih bisa diverifikasi.
+        // Sertifikat lama tetap tersimpan sebagai riwayat dan masih bisa
+        // diverifikasi publik, walau sudah tidak dipakai sebagai sertifikat aktif.
         $lama = SertifikatSiswa::where('kode_verifikasi', $first['kode_verifikasi'])->firstOrFail();
-        $this->assertFalse($lama->berlaku);
         $this->get(route('sertifikat.cek', ['kode' => $lama->kode_verifikasi]))
             ->assertOk()
             ->assertSee('Sertifikat Asli &amp; Terdaftar', false);
@@ -309,6 +309,7 @@ class SertifikatFlowTest extends TestCase
         $this->assertSame(3, $baru['total_soal']);
         $this->assertDatabaseCount('sertifikat_siswa', 2);
         $this->assertSame(1, SertifikatSiswa::where('berlaku', true)->count());
+        $this->assertFalse($lama->fresh()->berlaku);
     }
 
     public function test_landing_menampilkan_hamburger_mobile_dan_tombol_verifikasi_sertifikat(): void
