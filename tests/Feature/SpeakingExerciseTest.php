@@ -8,6 +8,7 @@ use App\Models\Siswa;
 use App\Models\Soal;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -193,14 +194,66 @@ class SpeakingExerciseTest extends TestCase
                 'transkripsi_siswa',
                 'balasan_teks',
                 'expression',
-                'suggested_repeat',
-                'vocabulary',
                 'audio_base64',
                 'audio_url',
-            ]);
+            ])
+            ->assertJsonMissingPath('suggested_repeat')
+            ->assertJsonMissingPath('vocabulary');
 
         $this->assertEquals('gimana cara bilang terima kasih ke guru', $response->json('transkripsi_siswa'));
         $this->assertNotEmpty($response->json('audio_base64'));
+        $this->assertStringEndsWith('Apa lagi yang mau kamu tanyakan?', $response->json('balasan_teks'));
+        $this->assertStringNotContainsStringIgnoringCase('tirukan', $response->json('balasan_teks'));
+    }
+
+    /**
+     * LLM kadang sudah menutup sendiri; pertanyaan penutup tidak boleh dobel.
+     */
+    public function test_voice_tutor_closing_question_is_not_duplicated(): void
+    {
+        $level = $this->level(1);
+        $siswa = $this->siswaDenganProgres($level);
+        Sanctum::actingAs($siswa);
+
+        config([
+            'ai.base_url' => 'https://ai.test/v1',
+            'ai.api_key' => 'test-key',
+        ]);
+
+        Http::fake([
+            '*/chat/completions' => Http::response([
+                'choices' => [[
+                    'message' => ['content' => json_encode([
+                        'balasan_teks' => 'Bagus sekali! Apa lagi yang mau kamu tanyakan?',
+                        'expression' => 'happy',
+                    ])],
+                ]],
+            ]),
+        ]);
+
+        $balasan = $this->postJson('/api/voice-tutor/interact', [
+            'audio' => $this->audio(),
+            'mock_transcript' => 'kula seneng sinau basa jawa',
+        ])->assertOk()->json('balasan_teks');
+
+        $this->assertSame('Bagus sekali! Apa lagi yang mau kamu tanyakan?', $balasan);
+        $this->assertSame(1, substr_count($balasan, 'Apa lagi yang mau kamu tanyakan?'));
+    }
+
+    public function test_latihan_ngomong_page_without_header_footer_and_vocab(): void
+    {
+        $level = $this->level(1);
+        $siswa = $this->siswaDenganProgres($level);
+
+        $this->actingAs($siswa, 'siswa')
+            ->get('/kuis/latihan-ngomong')
+            ->assertOk()
+            ->assertDontSee('Aktif · Tutor Bicara Bahasa Jawa', false)
+            ->assertDontSee('Mode Hands-Free', false)
+            ->assertDontSee('Ketik Pertanyaan', false)
+            ->assertDontSee('Kosakata', false)
+            ->assertDontSee('Coba tirukan kalimat Jawa ini:', false)
+            ->assertSee('mascot-interactive-btn', false);
     }
 
     public function test_web_voice_tutor_interact_route_works_for_web_siswa(): void

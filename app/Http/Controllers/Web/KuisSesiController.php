@@ -327,8 +327,6 @@ class KuisSesiController extends Controller
                 'transkripsi_siswa' => $userText,
                 'balasan_teks' => $tutorReply['balasan_teks'],
                 'expression' => $tutorReply['expression'],
-                'suggested_repeat' => $tutorReply['suggested_repeat'],
-                'vocabulary' => $tutorReply['vocabulary'],
                 'audio_base64' => $tts['audio_base64'] ?? null,
                 'audio_url' => $tts['audio_url'] ?? null,
             ]);
