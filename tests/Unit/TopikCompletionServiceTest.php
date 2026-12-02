@@ -93,8 +93,11 @@ class TopikCompletionServiceTest extends TestCase
     public function test_lulus_semua_soal_tapi_profil_belum_lengkap_menghasilkan_profile_incomplete(): void
     {
         [$topik, $soals] = $this->buatTopikDenganSoal('Aksara Jawa', 1, 1);
+        // NIS sengaja kosong (bukan placeholder 'G...'): kolom `nis` hanya
+        // menerima 4-10 digit, dan siswa tanpa NIS inilah yang profilnya dinilai
+        // belum lengkap.
         $siswa = Siswa::factory()->create([
-            'nis' => 'Gabc123',
+            'nis' => null,
             'kelas' => null,
         ]);
 
