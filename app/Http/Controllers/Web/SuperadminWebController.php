@@ -25,6 +25,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -497,10 +498,14 @@ class SuperadminWebController extends Controller
             $data['foto'] = $filename;
         }
 
-        $siswa = Siswa::create($data);
-        $siswa->exp()->create(['total_exp' => 0]);
-        $siswa->strek()->create(['current_streak' => 0, 'highest_streak' => 0]);
-        $this->progres->initialize($siswa);
+        $siswa = DB::transaction(function () use ($data) {
+            $siswa = Siswa::create($data);
+            $siswa->exp()->create(['total_exp' => 0]);
+            $siswa->strek()->create(['current_streak' => 0, 'highest_streak' => 0]);
+            $this->progres->initialize($siswa);
+
+            return $siswa;
+        });
 
         return redirect()->route('superadmin.siswa')->with('sukses', 'Akun siswa berhasil didaftarkan.');
     }

@@ -16,6 +16,7 @@ use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 #[Group('Auth', description: 'Endpoint masuk dan pendaftaran. Ambil token di sini lebih dulu: panggil `POST /api/auth/siswa/login` (atau `guru` / `superadmin`), salin nilai `token` dari respons, klik tombol Authorize di kanan atas, lalu tempel di kolom token. Tanpa token, endpoint bertanda peran menjawab 401 `Belum terautentikasi.`', weight: 1)]
@@ -43,11 +44,18 @@ class AuthController extends Controller
             'password' => ['required', 'string', 'min:8'],
         ]);
 
-        $siswa = Siswa::create($data);
+        // Siswa, exp, strek, dan progres harus lahir bersama: tanpa transaksi,
+        // kegagalan di tengah meninggalkan akun tanpa progres yang membuat
+        // registrasi ulang tertolak nama/email duplikat.
+        $siswa = DB::transaction(function () use ($data) {
+            $siswa = Siswa::create($data);
 
-        $siswa->exp()->create(['total_exp' => 0]);
-        $siswa->strek()->create(['current_streak' => 0, 'highest_streak' => 0]);
-        $this->progres->initialize($siswa);
+            $siswa->exp()->create(['total_exp' => 0]);
+            $siswa->strek()->create(['current_streak' => 0, 'highest_streak' => 0]);
+            $this->progres->initialize($siswa);
+
+            return $siswa;
+        });
 
         $token = $siswa->createToken('siswa-token')->plainTextToken;
 

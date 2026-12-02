@@ -15,6 +15,7 @@ use App\Support\AuthContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -87,10 +88,14 @@ class AuthWebController extends Controller
             'password.min' => 'Kata sandi minimal 8 karakter.',
         ]);
 
-        $siswa = Siswa::create($data);
-        $siswa->exp()->create(['total_exp' => 0]);
-        $siswa->strek()->create(['current_streak' => 0, 'highest_streak' => 0]);
-        $this->progres->initialize($siswa);
+        $siswa = DB::transaction(function () use ($data) {
+            $siswa = Siswa::create($data);
+            $siswa->exp()->create(['total_exp' => 0]);
+            $siswa->strek()->create(['current_streak' => 0, 'highest_streak' => 0]);
+            $this->progres->initialize($siswa);
+
+            return $siswa;
+        });
 
         Auth::guard('siswa')->login($siswa);
         $request->session()->regenerate();

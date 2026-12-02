@@ -12,6 +12,7 @@ use App\Rules\UniqueUserEmail;
 use App\Services\ProgresService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class SiswaController extends Controller
 {
@@ -53,10 +54,14 @@ class SiswaController extends Controller
             'password' => ['required', 'string', 'min:6'],
         ]);
 
-        $siswa = Siswa::create($data);
-        $siswa->exp()->create(['total_exp' => 0]);
-        $siswa->strek()->create(['current_streak' => 0, 'highest_streak' => 0]);
-        $this->progres->initialize($siswa);
+        $siswa = DB::transaction(function () use ($data) {
+            $siswa = Siswa::create($data);
+            $siswa->exp()->create(['total_exp' => 0]);
+            $siswa->strek()->create(['current_streak' => 0, 'highest_streak' => 0]);
+            $this->progres->initialize($siswa);
+
+            return $siswa;
+        });
 
         return response()->json(['message' => 'Akun siswa berhasil dibuat.', 'data' => $siswa], 201);
     }
