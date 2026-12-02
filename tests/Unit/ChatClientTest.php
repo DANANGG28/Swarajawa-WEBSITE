@@ -15,7 +15,8 @@ class ChatClientTest extends TestCase
 
         config()->set('ai.base_url', 'https://ai.sinau-app.my.id/v1');
         config()->set('ai.api_key', 'test-key');
-        config()->set('ai.model', 'ag/gemini-3.8-flash');
+        config()->set('ai.model', 'ag/gemini-3-flash');
+        config()->set('ai.fallback_models', ['gemini/gemini-3.5-flash-lite']);
     }
 
     public function test_gateway_url_normalization(): void
@@ -94,5 +95,58 @@ class ChatClientTest extends TestCase
 
         Http::assertSent(fn ($request): bool => $request['temperature'] === 0.3
             && $request['response_format'] === ['type' => 'json_object']);
+    }
+
+    /**
+     * Gateway membalas 404/503 untuk id model yang sudah dipensiunkan. Tanpa
+     * cadangan, RagService menerima null dan menyajikan potongan korpus mentah
+     * seolah-olah itu jawaban LLM.
+     */
+    public function test_falls_back_to_next_model_when_primary_is_unavailable(): void
+    {
+        Http::fake([
+            '*/chat/completions' => Http::sequence()
+                ->push(['error' => ['message' => 'Requested entity was not found.']], 503)
+                ->push(['choices' => [['message' => ['content' => 'Jawaban cadangan.']]]], 200),
+        ]);
+
+        $content = app(ChatClient::class)->complete([['role' => 'user', 'content' => 'hi']]);
+
+        $this->assertSame('Jawaban cadangan.', $content);
+
+        $models = [];
+        Http::assertSent(function ($request) use (&$models): bool {
+            $models[] = $request['model'];
+
+            return true;
+        });
+
+        $this->assertSame(['ag/gemini-3-flash', 'gemini/gemini-3.5-flash-lite'], $models);
+    }
+
+    /**
+     * Sebagian id lama dibalas HTTP 200 berisi catatan deprecasi, bukan error.
+     * Catatan itu tidak boleh diteruskan ke siswa sebagai jawaban.
+     */
+    public function test_retired_model_notice_is_not_returned_as_answer(): void
+    {
+        Http::fake([
+            '*/chat/completions' => Http::sequence()
+                ->push(['choices' => [['message' => ['content' => 'Gemini 3.5 Flash is no longer available. Please switch to Gemini 3.8.']]]], 200)
+                ->push(['choices' => [['message' => ['content' => 'Nyuwun pangapunten, Pak.']]]], 200),
+        ]);
+
+        $content = app(ChatClient::class)->complete([['role' => 'user', 'content' => 'hi']]);
+
+        $this->assertSame('Nyuwun pangapunten, Pak.', $content);
+    }
+
+    public function test_returns_null_when_every_model_fails(): void
+    {
+        Http::fake(['*/chat/completions' => Http::response(['error' => 'boom'], 503)]);
+
+        $this->assertNull(app(ChatClient::class)->complete([['role' => 'user', 'content' => 'hi']]));
+
+        Http::assertSentCount(2);
     }
 }

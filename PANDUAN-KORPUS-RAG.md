@@ -125,7 +125,7 @@ Untuk subset `conversation`, gabungkan context + kedua utterance jadi satu `kont
 
 ## Konfigurasi AI Provider & Keamanan API Key
 
-Model yang dipakai: **Gemini 3.8 Flash**, diakses lewat gateway OpenAI-compatible `https://ai.sinau-app.my.id/v1` (default di `config/ai.php`). Endpoint yang sama dipakai chatbot RAG, Latihan Ngomong, dan Voice Tutor.
+Model yang dipakai: **Gemini 3 Flash** (`ag/gemini-3-flash`), diakses lewat gateway OpenAI-compatible `https://ai.sinau-app.my.id/v1` (default di `config/ai.php`). Endpoint yang sama dipakai chatbot RAG, Latihan Ngomong, dan Voice Tutor.
 
 ### Penyimpanan key
 
@@ -135,7 +135,8 @@ Model yang dipakai: **Gemini 3.8 Flash**, diakses lewat gateway OpenAI-compatibl
    ```
    AI_PROVIDER_BASE_URL=https://ai.sinau-app.my.id/v1
    AI_PROVIDER_API_KEY=isi-key-di-sini
-   AI_PROVIDER_MODEL=ag/gemini-3.8-flash
+   AI_PROVIDER_MODEL=ag/gemini-3-flash
+   AI_PROVIDER_FALLBACK_MODELS=gemini/gemini-3.5-flash-lite
    ```
 
 3. Buat file config terpisah `config/ai.php` (jangan taruh langsung `env()` di service class — best practice Laravel supaya bisa di-cache dengan `config:cache`):
@@ -143,7 +144,8 @@ Model yang dipakai: **Gemini 3.8 Flash**, diakses lewat gateway OpenAI-compatibl
    return [
        'base_url' => env('AI_PROVIDER_BASE_URL', 'https://ai.sinau-app.my.id/v1'),
        'api_key' => env('AI_PROVIDER_API_KEY'),
-       'model' => env('AI_PROVIDER_MODEL', 'ag/gemini-3.8-flash'),
+       'model' => env('AI_PROVIDER_MODEL', 'ag/gemini-3-flash'),
+       'fallback_models' => ['gemini/gemini-3.5-flash-lite'],
    ];
    ```
 
@@ -165,6 +167,7 @@ Base URL default sekarang `https://ai.sinau-app.my.id/v1`, bukan `localhost`, ja
 
 - Gateway ini **streaming secara default**. Request chat wajib mengirim `stream: false` **dan** `Accept: application/json`; tanpa keduanya respons berupa SSE (`data: {...}`) sehingga `choices.0.message.content` bernilai `null` dan service diam-diam jatuh ke fallback. Ini ditangani `App\Services\Ai\ChatClient`.
 - Endpoint `/v1/embeddings` menerima field `dimensions` (OpenAI-compatible), bukan `output_dimensionality` milik Gemini native.
+- Gateway mempensiunkan id model tanpa pemberitahuan: id lama dibalas `404 Requested entity was not found` atau HTTP 200 berisi kalimat "no longer available", dan kuota habis dibalas `429`. Dua-duanya tidak melempar exception, jadi `ChatClient` wajib menyaringnya lalu mencoba `fallback_models`. Tanpa itu, `RagService` menerima `null` dan menyajikan potongan korpus mentah sebagai jawaban — gejalanya jawaban tidak nyambung dengan pertanyaan.
 - Endpoint audio transkripsi belum tersedia di gateway (`No credentials for provider: groq`), jadi STT masih memanggil Groq langsung lewat `STT_TRANSCRIPTION_URL`.
 - Jangan expose API key gateway di kode atau config yang ter-commit; key tetap dari `.env`.
 - Log request tidak boleh mencatat header `Authorization` — cek dan redact bila ada logging aktif.
