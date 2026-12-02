@@ -215,7 +215,7 @@ class SertifikatFlowTest extends TestCase
             ->assertJsonPath('data.0.penerbit', 'SINAU APP');
     }
 
-    public function test_snapshot_sertifikat_idempoten_meski_soal_baru_ditambahkan(): void
+    public function test_sertifikat_idempoten_selama_soal_tidak_berubah(): void
     {
         $seeded = $this->seedTopik('Sastra Jawa', 1, 1);
         $siswa = Siswa::factory()->create(['nis' => '20260777', 'kelas' => '8A']);
@@ -228,17 +228,6 @@ class SertifikatFlowTest extends TestCase
             ->assertOk()
             ->json('data');
 
-        // Tambah soal baru setelah sertifikat terbit.
-        Soal::create([
-            'level_materi_id' => $seeded['unit']->id,
-            'tipe_soal' => Soal::TIPE_PILIHAN_GANDA,
-            'pertanyaan' => 'Soal susulan?',
-            'opsi_jawaban' => [['label' => 'A', 'teks' => 'A']],
-            'kunci_jawaban' => ['jawaban' => 'A'],
-            'bobot_exp' => 10,
-        ]);
-
-        // Siswa yang sudah meraih sertifikat tetap mempertahankan nomor & snapshot yang sama.
         $second = $this->withToken($token)
             ->getJson('/api/topik/'.$seeded['topik']->id.'/sertifikat')
             ->assertOk()
@@ -249,6 +238,78 @@ class SertifikatFlowTest extends TestCase
         $this->assertSame(1, $second['total_soal']);
         $this->assertSame(100, $second['rata_skor']);
         $this->assertDatabaseCount('sertifikat_siswa', 1);
+    }
+
+    public function test_soal_baru_mengunci_ulang_sertifikat_lalu_terbit_versi_baru_setelah_lulus(): void
+    {
+        $seeded = $this->seedTopik('Sastra Jawa', 1, 2);
+        $siswa = Siswa::factory()->create(['nis' => '20260777', 'kelas' => '8A']);
+        $this->luluskanTopik($siswa, $seeded, 100);
+
+        $token = $siswa->createToken('flutter')->plainTextToken;
+
+        $first = $this->withToken($token)
+            ->getJson('/api/topik/'.$seeded['topik']->id.'/sertifikat')
+            ->assertOk()
+            ->json('data');
+
+        // Guru menambahkan soal baru setelah sertifikat terbit.
+        $soalBaru = Soal::create([
+            'level_materi_id' => $seeded['unit']->id,
+            'tipe_soal' => Soal::TIPE_PILIHAN_GANDA,
+            'pertanyaan' => 'Soal susulan?',
+            'opsi_jawaban' => [['label' => 'A', 'teks' => 'A']],
+            'kunci_jawaban' => ['jawaban' => 'A'],
+            'bobot_exp' => 10,
+        ]);
+
+        // Tombol kembali terkunci & sertifikat lama tidak lagi dianggap terbit.
+        $this->withToken($token)
+            ->getJson('/api/topik/'.$seeded['topik']->id.'/sertifikat')
+            ->assertForbidden()
+            ->assertJsonPath('reason', 'locked')
+            ->assertJsonPath('perlu_terbit_ulang', true);
+
+        $this->withToken($token)
+            ->getJson('/api/topik')
+            ->assertOk()
+            ->assertJsonPath('data.0.sertifikat.status', 'locked')
+            ->assertJsonPath('data.0.sertifikat.sudah_terbit', false)
+            ->assertJsonPath('data.0.sertifikat.perlu_terbit_ulang', true)
+            ->assertJsonPath('data.0.sertifikat.nomor_sertifikat', null);
+
+        $this->actingAs($siswa, 'siswa')
+            ->get(route('siswa.topik'))
+            ->assertOk()
+            ->assertSee('Download Sertifikat (Terkunci)');
+
+        // Sertifikat lama tetap tersimpan sebagai riwayat dan masih bisa
+        // diverifikasi publik, walau sudah tidak dipakai sebagai sertifikat aktif.
+        $lama = SertifikatSiswa::where('kode_verifikasi', $first['kode_verifikasi'])->firstOrFail();
+        $this->get(route('sertifikat.cek', ['kode' => $lama->kode_verifikasi]))
+            ->assertOk()
+            ->assertSee('Sertifikat Asli &amp; Terdaftar', false);
+
+        // Setelah soal baru diluluskan, sertifikat versi baru diterbitkan.
+        JawabanSiswa::create([
+            'siswa_id' => $siswa->id,
+            'soal_id' => $soalBaru->id,
+            'skor_tertinggi' => 100,
+            'exp_diberikan' => 10,
+            'jumlah_percobaan' => 1,
+        ]);
+
+        $baru = $this->withToken($token)
+            ->getJson('/api/topik/'.$seeded['topik']->id.'/sertifikat')
+            ->assertOk()
+            ->json('data');
+
+        $this->assertNotSame($first['nomor_sertifikat'], $baru['nomor_sertifikat']);
+        $this->assertNotSame($first['kode_verifikasi'], $baru['kode_verifikasi']);
+        $this->assertSame(3, $baru['total_soal']);
+        $this->assertDatabaseCount('sertifikat_siswa', 2);
+        $this->assertSame(1, SertifikatSiswa::where('berlaku', true)->count());
+        $this->assertFalse($lama->fresh()->berlaku);
     }
 
     public function test_landing_menampilkan_hamburger_mobile_dan_tombol_verifikasi_sertifikat(): void

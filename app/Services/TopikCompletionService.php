@@ -8,6 +8,7 @@ use App\Models\SertifikatSiswa;
 use App\Models\Siswa;
 use App\Models\Soal;
 use App\Models\Topik;
+use App\Support\SidikSoal;
 use Illuminate\Support\Collection;
 
 /**
@@ -81,10 +82,15 @@ class TopikCompletionService
                 ->pluck('level_materi_id')
             : collect();
 
+        // Ambil semua versi, lalu pilih yang berlaku lebih dulu dan versi
+        // terbaru sebagai cadangan agar sertifikat lama tetap bisa diverifikasi.
         $sertifikatByTopik = SertifikatSiswa::query()
             ->where('siswa_id', $siswa->id)
             ->whereIn('topik_id', $topikIds)
+            ->orderByDesc('berlaku')
+            ->orderByDesc('diterbitkan_pada')
             ->get()
+            ->unique('topik_id')
             ->keyBy('topik_id');
 
         $profilLengkap = ! $siswa->profilBelumLengkap();
@@ -111,7 +117,15 @@ class TopikCompletionService
             $sertifikat = $sertifikatByTopik->get($topik->id);
             $kuisLulus = $totalSoal > 0 && $lulusCount >= $totalSoal;
 
-            if ($sertifikat !== null) {
+            // Sertifikat hanya sah untuk susunan soal saat ia terbit. Bila guru
+            // menambah/menghapus soal, sidik berubah dan sertifikat gugur:
+            // tombol kembali terkunci sampai seluruh soal baru lulus.
+            $sidikSekarang = SidikSoal::dariSoalIds($soalIds);
+            $sertifikatBerlaku = $sertifikat !== null
+                && $sertifikat->berlaku
+                && $sertifikat->sidik_soal === $sidikSekarang;
+
+            if ($sertifikatBerlaku) {
                 $sertifikatStatus = self::CERT_UNLOCKED;
             } elseif ($kuisLulus && ! $profilLengkap) {
                 $sertifikatStatus = self::CERT_PROFILE_INCOMPLETE;
@@ -138,10 +152,12 @@ class TopikCompletionService
                 'sertifikat' => [
                     'status' => $sertifikatStatus,
                     'eligible' => $eligible,
-                    'sudah_terbit' => $sertifikat !== null,
-                    'nomor_sertifikat' => $sertifikat?->nomor_sertifikat,
-                    'kode_verifikasi' => $sertifikat?->kode_verifikasi,
-                    'diterbitkan_pada' => $sertifikat?->diterbitkan_pada?->toIso8601String(),
+                    'sudah_terbit' => $sertifikatBerlaku,
+                    // Guru mengubah soal setelah sertifikat terbit.
+                    'perlu_terbit_ulang' => $sertifikat !== null && ! $sertifikatBerlaku,
+                    'nomor_sertifikat' => $sertifikatBerlaku ? $sertifikat->nomor_sertifikat : null,
+                    'kode_verifikasi' => $sertifikatBerlaku ? $sertifikat->kode_verifikasi : null,
+                    'diterbitkan_pada' => $sertifikatBerlaku ? $sertifikat->diterbitkan_pada?->toIso8601String() : null,
                     'download_url' => $eligible ? url("/api/topik/{$topik->id}/sertifikat/download") : null,
                     'web_url' => $eligible ? route('siswa.topik.sertifikat', $topik->id) : null,
                     'web_download_url' => $eligible ? route('siswa.topik.sertifikat.download', $topik->id) : null,

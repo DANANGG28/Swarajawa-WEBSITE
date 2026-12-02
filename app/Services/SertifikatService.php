@@ -6,6 +6,7 @@ use App\Exceptions\SertifikatBelumMemenuhiSyaratException;
 use App\Models\SertifikatSiswa;
 use App\Models\Siswa;
 use App\Models\Topik;
+use App\Support\SidikSoal;
 use Barryvdh\DomPDF\PDF;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Response;
@@ -22,21 +23,17 @@ class SertifikatService
     public function __construct(private readonly TopikCompletionService $completion) {}
 
     /**
-     * Terbitkan snapshot sertifikat baru jika memenuhi syarat, atau ambil snapshot yang sudah ada.
+     * Terbitkan snapshot sertifikat baru jika memenuhi syarat, atau ambil snapshot
+     * yang masih berlaku (sidik soalnya sama dengan susunan soal terkini).
+     *
+     * Bila guru mengubah soal setelah sertifikat terbit, sertifikat lama ditandai
+     * tidak berlaku dan siswa harus meluluskan soal baru sebelum memperoleh
+     * sertifikat versi baru.
      *
      * @throws SertifikatBelumMemenuhiSyaratException
      */
     public function issueOrGet(Siswa $siswa, Topik $topik): SertifikatSiswa
     {
-        $existing = SertifikatSiswa::query()
-            ->where('siswa_id', $siswa->id)
-            ->where('topik_id', $topik->id)
-            ->first();
-
-        if ($existing) {
-            return $existing;
-        }
-
         $evaluation = $this->completion->evaluateForSiswa($siswa, $topik);
         $certStatus = $evaluation['sertifikat']['status'] ?? TopikCompletionService::CERT_LOCKED;
 
@@ -50,25 +47,40 @@ class SertifikatService
         }
 
         if ($certStatus !== TopikCompletionService::CERT_UNLOCKED) {
+            $perluTerbitUlang = (bool) ($evaluation['sertifikat']['perlu_terbit_ulang'] ?? false);
+
             throw new SertifikatBelumMemenuhiSyaratException(
-                'Selesaikan seluruh soal kuis pada topik ini dengan skor minimal '.QuizScoringService::PASS_THRESHOLD.' untuk membuka sertifikat.',
+                $perluTerbitUlang
+                    ? 'Soal pada topik ini telah diperbarui. Kerjakan dan luluskan seluruh soal terbaru dengan skor minimal '.QuizScoringService::PASS_THRESHOLD.' untuk menerbitkan sertifikat baru.'
+                    : 'Selesaikan seluruh soal kuis pada topik ini dengan skor minimal '.QuizScoringService::PASS_THRESHOLD.' untuk membuka sertifikat.',
                 TopikCompletionService::CERT_LOCKED,
                 403,
-                ['progres' => $evaluation],
+                ['progres' => $evaluation, 'perlu_terbit_ulang' => $perluTerbitUlang],
             );
         }
 
+        $sidikSoal = SidikSoal::untukTopik($topik->id);
+
         try {
-            return DB::transaction(function () use ($siswa, $topik, $evaluation): SertifikatSiswa {
-                $lockedExisting = SertifikatSiswa::query()
+            return DB::transaction(function () use ($siswa, $topik, $evaluation, $sidikSoal): SertifikatSiswa {
+                $existing = SertifikatSiswa::query()
                     ->where('siswa_id', $siswa->id)
                     ->where('topik_id', $topik->id)
+                    ->where('berlaku', true)
                     ->lockForUpdate()
                     ->first();
 
-                if ($lockedExisting) {
-                    return $lockedExisting;
+                if ($existing && $existing->sidik_soal === $sidikSoal) {
+                    return $existing;
                 }
+
+                // Susunan soal berubah: versi lama tetap tersimpan sebagai
+                // riwayat (masih bisa diverifikasi) tetapi tidak berlaku lagi.
+                SertifikatSiswa::query()
+                    ->where('siswa_id', $siswa->id)
+                    ->where('topik_id', $topik->id)
+                    ->where('berlaku', true)
+                    ->update(['berlaku' => false]);
 
                 $issuedAt = now();
                 $urutan = max(0, (int) $topik->urutan);
@@ -78,6 +90,8 @@ class SertifikatService
                     'topik_id' => $topik->id,
                     'nomor_sertifikat' => 'TMP-'.Str::uuid(),
                     'kode_verifikasi' => (string) Str::uuid(),
+                    'sidik_soal' => $sidikSoal,
+                    'berlaku' => true,
                     'nama_siswa_snapshot' => $siswa->nama_lengkap,
                     'nis_snapshot' => $siswa->nis,
                     'kelas_snapshot' => $siswa->kelas,
@@ -102,9 +116,11 @@ class SertifikatService
                 return $sertifikat->fresh();
             });
         } catch (UniqueConstraintViolationException) {
+            // Permintaan paralel sudah menerbitkan versi berlaku lebih dulu.
             return SertifikatSiswa::query()
                 ->where('siswa_id', $siswa->id)
                 ->where('topik_id', $topik->id)
+                ->where('berlaku', true)
                 ->firstOrFail();
         }
     }
