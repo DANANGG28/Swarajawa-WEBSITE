@@ -9,7 +9,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('level_materi', function (Blueprint $table) {
-            $table->id();
+            $table->uuid('id')->primary();
+            $table->string('kode', 16)->nullable()->unique();
             $table->string('nama_materi');
             $table->text('deskripsi')->nullable();
             $table->integer('reward_exp')->default(0);

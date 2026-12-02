@@ -9,8 +9,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('pembahasan', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('level_materi_id')->constrained('level_materi')->cascadeOnDelete();
+            $table->uuid('id')->primary();
+            $table->string('kode', 16)->nullable()->unique();
+            $table->foreignUuid('level_materi_id')->constrained('level_materi')->cascadeOnDelete();
             $table->string('nama');
             $table->text('deskripsi')->nullable();
             $table->integer('urutan')->default(0);

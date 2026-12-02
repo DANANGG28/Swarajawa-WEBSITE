@@ -9,8 +9,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('strek', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('siswa_id')->unique()->constrained('siswa')->cascadeOnDelete();
+            $table->uuid('id')->primary();
+            $table->string('kode', 16)->nullable()->unique();
+            $table->foreignUuid('siswa_id')->unique()->constrained('siswa')->cascadeOnDelete();
             $table->integer('current_streak')->default(0);
             $table->integer('highest_streak')->default(0);
             $table->date('last_activity_date')->nullable();

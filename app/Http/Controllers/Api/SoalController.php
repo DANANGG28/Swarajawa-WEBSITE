@@ -24,7 +24,7 @@ class SoalController extends Controller
 
         $request->validate([
             'milik_saya' => ['nullable', 'boolean'],
-            'level_materi_id' => ['nullable', 'integer', 'exists:level_materi,id'],
+            'level_materi_id' => ['nullable', 'uuid', 'exists:level_materi,id'],
             'tipe_soal' => ['nullable', 'string', Rule::in([
                 Soal::TIPE_PILIHAN_GANDA,
                 Soal::TIPE_SUSUN_KALIMAT,
@@ -41,7 +41,7 @@ class SoalController extends Controller
         }
 
         if ($request->filled('level_materi_id')) {
-            $query->where('level_materi_id', $request->integer('level_materi_id'));
+            $query->where('level_materi_id', $request->input('level_materi_id'));
         }
 
         if ($request->filled('tipe_soal')) {
@@ -101,11 +101,11 @@ class SoalController extends Controller
      */
     private function validated(Request $request, ?Soal $soal = null): array
     {
-        $levelId = $request->integer('level_materi_id');
+        $levelId = $request->input('level_materi_id');
 
         return $request->validate([
-            'level_materi_id' => ['required', 'integer', 'exists:level_materi,id'],
-            'pembahasan_id' => ['nullable', 'integer', Rule::exists('pembahasan', 'id')->where('level_materi_id', $levelId)],
+            'level_materi_id' => ['required', 'uuid', 'exists:level_materi,id'],
+            'pembahasan_id' => ['nullable', 'uuid', Rule::exists('pembahasan', 'id')->where('level_materi_id', $levelId)],
             'tipe_soal' => ['required', Rule::in([
                 Soal::TIPE_PILIHAN_GANDA,
                 Soal::TIPE_SUSUN_KALIMAT,

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\PunyaKode;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
@@ -11,7 +12,14 @@ use Illuminate\Support\Str;
  */
 class SertifikatSiswa extends Model
 {
+    use PunyaKode;
+
     protected $table = 'sertifikat_siswa';
+
+    protected function prefiksKode(): string
+    {
+        return 'sr';
+    }
 
     protected $fillable = [
         'siswa_id',

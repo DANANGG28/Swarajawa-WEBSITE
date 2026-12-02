@@ -4,15 +4,21 @@ namespace App\Models;
 
 use Database\Factories\ProgresSiswaFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\Concerns\PunyaKode;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ProgresSiswa extends Model
 {
     /** @use HasFactory<ProgresSiswaFactory> */
-    use HasFactory;
+    use PunyaKode, HasFactory;
 
     protected $table = 'progres_siswa';
+
+    protected function prefiksKode(): string
+    {
+        return 'ps';
+    }
 
     public const STATUS_TERKUNCI = 'terkunci';
 

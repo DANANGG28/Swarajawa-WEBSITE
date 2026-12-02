@@ -58,7 +58,7 @@ class LevelMateriController extends Controller
     private function validated(Request $request, ?LevelMateri $level = null): array
     {
         return $request->validate([
-            'topik_id' => ['nullable', 'integer', 'exists:topik,id'],
+            'topik_id' => ['nullable', 'uuid', 'exists:topik,id'],
             'nama_materi' => [
                 'required',
                 'string',

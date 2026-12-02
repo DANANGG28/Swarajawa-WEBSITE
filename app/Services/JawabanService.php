@@ -104,7 +104,7 @@ class JawabanService
 
         return Soal::where('level_materi_id', $levelMateri->id)
             ->whereNotIn('id', $selesaiSoalIds)
-            ->orderBy('id')
+            ->orderBy('urutan')
             ->first();
     }
 
@@ -119,7 +119,7 @@ class JawabanService
 
         return Soal::where('pembahasan_id', $pembahasan->id)
             ->whereNotIn('id', $selesaiSoalIds)
-            ->orderBy('id')
+            ->orderBy('urutan')
             ->first();
     }
 
@@ -128,10 +128,13 @@ class JawabanService
      * Memprioritaskan soal belum tuntas ke depan (forward sequence).
      * Jika tidak ada lagi soal belum tuntas ke depan, kembalikan null agar level selesai/lanjut ke unit berikutnya.
      */
-    public function nextSoal(Siswa $siswa, ?LevelMateri $levelMateri, int $excludeSoalId, ?int $pembahasanId = null): ?Soal
+    public function nextSoal(Siswa $siswa, ?LevelMateri $levelMateri, string $excludeSoalId, ?string $pembahasanId = null): ?Soal
     {
         $currentSoal = Soal::find($excludeSoalId);
         $levelMateri = $levelMateri ?? $currentSoal?->levelMateri;
+
+        // Kursor urutan, bukan id: UUID tidak bisa dibandingkan sebagai angka.
+        $urutanSekarang = (int) ($currentSoal?->urutan ?? 0);
 
         if (! $levelMateri) {
             return null;
@@ -147,9 +150,9 @@ class JawabanService
         // 1. Cari soal belum tuntas ke depan di pembahasan yang sama
         if ($pembahasanId) {
             $nextUnfinishedInPembahasan = Soal::where('pembahasan_id', $pembahasanId)
-                ->where('id', '>', $excludeSoalId)
+                ->where('urutan', '>', $urutanSekarang)
                 ->whereNotIn('id', $selesaiSoalIds)
-                ->orderBy('id')
+                ->orderBy('urutan')
                 ->first();
 
             if ($nextUnfinishedInPembahasan) {
@@ -172,7 +175,7 @@ class JawabanService
                 // menaik sehingga elemen pertama tiap grup = soal terkecil.
                 $soalPerPembahasan = Soal::whereIn('pembahasan_id', $nextPembahasans->pluck('id'))
                     ->whereNotIn('id', $selesaiSoalIds)
-                    ->orderBy('id')
+                    ->orderBy('urutan')
                     ->get()
                     ->groupBy('pembahasan_id');
 
@@ -188,9 +191,9 @@ class JawabanService
 
         // 3. Cari soal belum tuntas ke depan dalam level (jika tanpa pembahasan)
         $nextUnfinishedInLevel = Soal::where('level_materi_id', $levelMateri->id)
-            ->where('id', '>', $excludeSoalId)
+            ->where('urutan', '>', $urutanSekarang)
             ->whereNotIn('id', $selesaiSoalIds)
-            ->orderBy('id')
+            ->orderBy('urutan')
             ->first();
 
         if ($nextUnfinishedInLevel) {
@@ -207,8 +210,8 @@ class JawabanService
             // Replay mode: maju ke soal berikutnya dalam pembahasan
             if ($pembahasanId) {
                 $nextSeqInPembahasan = Soal::where('pembahasan_id', $pembahasanId)
-                    ->where('id', '>', $excludeSoalId)
-                    ->orderBy('id')
+                    ->where('urutan', '>', $urutanSekarang)
+                    ->orderBy('urutan')
                     ->first();
 
                 if ($nextSeqInPembahasan) {
@@ -226,7 +229,7 @@ class JawabanService
 
                 if ($nextPembahasan) {
                     $firstSoalNext = Soal::where('pembahasan_id', $nextPembahasan->id)
-                        ->orderBy('id')
+                        ->orderBy('urutan')
                         ->first();
 
                     if ($firstSoalNext) {
@@ -237,8 +240,8 @@ class JawabanService
 
             // Replay mode: maju ke soal berikutnya dalam level
             $nextSeqInLevel = Soal::where('level_materi_id', $levelMateri->id)
-                ->where('id', '>', $excludeSoalId)
-                ->orderBy('id')
+                ->where('urutan', '>', $urutanSekarang)
+                ->orderBy('urutan')
                 ->first();
 
             if ($nextSeqInLevel) {

@@ -9,9 +9,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('sertifikat_siswa', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('siswa_id')->constrained('siswa')->cascadeOnDelete();
-            $table->foreignId('topik_id')->constrained('topik')->cascadeOnDelete();
+            $table->uuid('id')->primary();
+            $table->string('kode', 16)->nullable()->unique();
+            $table->foreignUuid('siswa_id')->constrained('siswa')->cascadeOnDelete();
+            $table->foreignUuid('topik_id')->constrained('topik')->cascadeOnDelete();
             $table->string('nomor_sertifikat', 64)->unique();
             $table->uuid('kode_verifikasi')->unique();
             $table->string('nama_siswa_snapshot');

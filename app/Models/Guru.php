@@ -6,6 +6,7 @@ use Database\Factories\GuruFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Models\Concerns\PunyaKode;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -13,9 +14,14 @@ use Laravel\Sanctum\HasApiTokens;
 class Guru extends Authenticatable
 {
     /** @use HasFactory<GuruFactory> */
-    use HasApiTokens, HasFactory, Notifiable;
+    use PunyaKode, HasApiTokens, HasFactory, Notifiable;
 
     protected $table = 'guru';
+
+    protected function prefiksKode(): string
+    {
+        return 'gr';
+    }
 
     protected $fillable = [
         'nip',

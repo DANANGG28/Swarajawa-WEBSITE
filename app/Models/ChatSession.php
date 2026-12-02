@@ -3,15 +3,21 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\Concerns\PunyaKode;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ChatSession extends Model
 {
-    use HasFactory;
+    use PunyaKode, HasFactory;
 
     protected $table = 'chat_sessions';
+
+    protected function prefiksKode(): string
+    {
+        return 'cs';
+    }
 
     protected $fillable = [
         'siswa_id',

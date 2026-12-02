@@ -20,6 +20,8 @@ class SoalResource extends JsonResource
 
         return [
             'id' => $this->id,
+            'kode' => $this->kode,
+            'urutan' => (int) $this->urutan,
             'level_materi_id' => $this->level_materi_id,
             'pembahasan_id' => $this->pembahasan_id,
             'tipe_soal' => $this->tipe_soal,

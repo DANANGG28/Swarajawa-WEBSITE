@@ -12,15 +12,17 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('chat_sessions', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('siswa_id')->constrained('siswa')->cascadeOnDelete();
+            $table->uuid('id')->primary();
+            $table->string('kode', 16)->nullable()->unique();
+            $table->foreignUuid('siswa_id')->constrained('siswa')->cascadeOnDelete();
             $table->string('judul', 255);
             $table->timestamps();
         });
 
         Schema::create('chat_messages', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('chat_session_id')->constrained('chat_sessions')->cascadeOnDelete();
+            $table->uuid('id')->primary();
+            $table->string('kode', 16)->nullable()->unique();
+            $table->foreignUuid('chat_session_id')->constrained('chat_sessions')->cascadeOnDelete();
             $table->string('role', 20);
             $table->text('pesan');
             $table->json('sumber')->nullable();

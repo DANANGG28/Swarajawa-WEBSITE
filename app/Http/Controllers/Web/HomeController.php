@@ -114,7 +114,7 @@ class HomeController extends Controller
             $topikAktif = null;
             $topikId = session('topik_id');
             if ($topikId) {
-                $topikAktif = $topikList->firstWhere('id', (int) $topikId);
+                $topikAktif = $topikList->firstWhere('id', (string) $topikId);
             }
             if (! $topikAktif) {
                 $unitBerjalan = $allLevels->firstWhere('status', ProgresSiswa::STATUS_BERJALAN);
@@ -328,7 +328,7 @@ class HomeController extends Controller
             $defaultId = $topikCards->first()->id;
         }
 
-        $topikAktifId = (int) ($request->session()->get('topik_id') ?? $defaultId);
+        $topikAktifId = (string) ($request->session()->get('topik_id') ?? $defaultId);
 
         return view('pilih-topik', [
             'siswa' => $siswa,

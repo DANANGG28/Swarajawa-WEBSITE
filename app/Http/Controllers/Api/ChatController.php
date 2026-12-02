@@ -22,7 +22,7 @@ class ChatController extends Controller
     {
         $data = $request->validate([
             'pertanyaan' => ['required', 'string', 'max:1000'],
-            'session_id' => ['nullable', 'integer'],
+            'session_id' => ['nullable', 'uuid'],
         ]);
 
         $siswa = $this->siswa($request);

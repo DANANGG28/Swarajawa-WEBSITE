@@ -4,15 +4,21 @@ namespace App\Models;
 
 use Database\Factories\StrekFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\Concerns\PunyaKode;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Strek extends Model
 {
     /** @use HasFactory<StrekFactory> */
-    use HasFactory;
+    use PunyaKode, HasFactory;
 
     protected $table = 'strek';
+
+    protected function prefiksKode(): string
+    {
+        return 'st';
+    }
 
     protected $fillable = [
         'siswa_id',

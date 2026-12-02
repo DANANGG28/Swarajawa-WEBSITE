@@ -49,14 +49,14 @@ class MateriController extends Controller
     }
 
     // `pembahasan_id` dibaca lewat $request->integer(), di luar jangkauan inferensi Scramble.
-    #[QueryParameter('pembahasan_id', description: 'Batasi soal pada pembahasan tertentu. Bila kosong, semua soal level ini dikembalikan.', type: 'integer')]
+    #[QueryParameter('pembahasan_id', description: 'Batasi soal pada pembahasan tertentu. Bila kosong, semua soal level ini dikembalikan.', type: 'string', format: 'uuid')]
     public function show(Request $request, LevelMateri $levelMateri): JsonResponse
     {
         $siswa = $request->user();
 
-        $pembahasanId = $request->integer('pembahasan_id') ?: null;
+        $pembahasanId = $request->input('pembahasan_id') ?: null;
 
-        $soal = $levelMateri->soal()->orderBy('id');
+        $soal = $levelMateri->soal()->orderBy('urutan');
         if ($pembahasanId) {
             $soal->where('pembahasan_id', $pembahasanId);
         }
@@ -73,7 +73,7 @@ class MateriController extends Controller
      * Mulai sesi quiz: blokir bila prasyarat belum tercapai (FR-2).
      * Sekaligus nuduhake soal pisanan sing durung tuntas (konsisten karo website).
      */
-    #[QueryParameter('pembahasan_id', description: 'Batasi soal pada pembahasan tertentu. Bila kosong, semua soal level ini dikembalikan.', type: 'integer')]
+    #[QueryParameter('pembahasan_id', description: 'Batasi soal pada pembahasan tertentu. Bila kosong, semua soal level ini dikembalikan.', type: 'string', format: 'uuid')]
     public function mulai(Request $request, LevelMateri $levelMateri): JsonResponse
     {
         $siswa = $request->user();
@@ -84,9 +84,9 @@ class MateriController extends Controller
             ], 403);
         }
 
-        $pembahasanId = $request->integer('pembahasan_id') ?: null;
+        $pembahasanId = $request->input('pembahasan_id') ?: null;
 
-        $soal = $levelMateri->soal()->orderBy('id');
+        $soal = $levelMateri->soal()->orderBy('urutan');
         if ($pembahasanId) {
             $soal->where('pembahasan_id', $pembahasanId);
         }
@@ -99,7 +99,7 @@ class MateriController extends Controller
         $firstUnfinished = $this->firstUnfinished($soalCollection);
 
         if (! $firstUnfinished && $pembahasanId) {
-            $levelSoal = $levelMateri->soal()->orderBy('id')->get();
+            $levelSoal = $levelMateri->soal()->orderBy('urutan')->get();
             $this->enrichStatusSoal($siswa, $levelSoal);
             $firstUnfinished = $this->firstUnfinished($levelSoal);
         }
@@ -149,7 +149,7 @@ class MateriController extends Controller
      * @param  Collection<int, Soal>  $soalCollection
      * @return array<string, mixed>
      */
-    private function payload(Siswa $siswa, LevelMateri $levelMateri, ?int $pembahasanId, Collection $soalCollection): array
+    private function payload(Siswa $siswa, LevelMateri $levelMateri, ?string $pembahasanId, Collection $soalCollection): array
     {
         return [
             'level_materi' => $levelMateri->only(['id', 'topik_id', 'nama_materi', 'deskripsi', 'reward_exp', 'urutan']),

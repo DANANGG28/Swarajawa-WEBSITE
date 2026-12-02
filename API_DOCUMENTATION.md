@@ -51,6 +51,11 @@ Authorization: Bearer <PERSONAL_ACCESS_TOKEN>
 }
 ```
 
+### 1.4 Format Identifier
+Semua `id` dan kolom `*_id` (kunci primer maupun kunci asing) berbentuk **UUIDv7**, bukan angka. Klien wajib memperlakukannya sebagai string, mis. `"01a23456-7890-7abc-8def-0123456789a1"`.
+
+Setiap baris juga punya `kode` berprefiks untuk dibaca manusia (`gr001`, `sl045`); lihat `kode` pada respon, bukan `id`, bila ingin menampilkan label pendek. `kode` stabil dan tidak pernah menjadi kunci relasi.
+
 ---
 
 ## 2. Autentikasi & Akun Pengguna
@@ -87,7 +92,7 @@ Mendaftarkan akun siswa baru.
   "message": "Registrasi siswa berhasil.",
   "role": "siswa",
   "user": {
-    "id": 1,
+    "id": "01a23456-7890-7abc-8def-0123456789a1",
     "nis": "2026010042",
     "nama_lengkap": "Andi Prasetyo",
     "jenis_kelamin": "L",
@@ -121,7 +126,7 @@ Login otomatis mendeteksi peran pengguna (`siswa`, `guru`, atau `superadmin`) da
   "message": "Login berhasil.",
   "role": "siswa",
   "user": {
-    "id": 1,
+    "id": "01a23456-7890-7abc-8def-0123456789a1",
     "nama_lengkap": "Andi Prasetyo",
     "email": "andi@sinaujowo.test",
     "nis": "2026010042",
@@ -155,7 +160,7 @@ Mengambil informasi lengkap profil pengguna yang sedang login.
 {
   "role": "siswa",
   "user": {
-    "id": 1,
+    "id": "01a23456-7890-7abc-8def-0123456789a1",
     "nis": "2026010042",
     "nama_lengkap": "Andi Prasetyo",
     "jenis_kelamin": "L",
@@ -197,8 +202,8 @@ Daftar kelas yang boleh dipilih siswa. Satu-satunya sumber daftar kelas adalah t
 ```json
 {
   "data": [
-    { "id": 1, "nama": "7A" },
-    { "id": 2, "nama": "7B" }
+    { "id": "01a23456-7890-7abc-8def-0123456789a1", "nama": "7A" },
+    { "id": "01a23456-7890-7abc-8def-0123456789b1", "nama": "7B" }
   ]
 }
 ```
@@ -224,7 +229,7 @@ Daftar kelas yang boleh dipilih siswa. Satu-satunya sumber daftar kelas adalah t
 ```json
 {
   "message": "Kelas berhasil dibuat.",
-  "data": { "id": 7, "nama": "10A", "created_at": "2026-12-01T08:00:00.000000Z", "updated_at": "2026-12-01T08:00:00.000000Z" }
+  "data": { "id": "01a23456-7890-7abc-8def-0123456789f1", "nama": "10A", "created_at": "2026-12-01T08:00:00.000000Z", "updated_at": "2026-12-01T08:00:00.000000Z" }
 }
 ```
 
@@ -245,7 +250,7 @@ Mengambil seluruh unit materi berurutan beserta status pembukaan untuk siswa yan
 {
   "data": [
     {
-      "id": 1,
+      "id": "01a23456-7890-7abc-8def-0123456789a1",
       "nama_materi": "Salam & Unggah-Ungguh Dasar",
       "deskripsi": "Sinau salam nalika ketemu kanca, guru, lan tiyang sepuh.",
       "reward_exp": 100,
@@ -255,7 +260,7 @@ Mengambil seluruh unit materi berurutan beserta status pembukaan untuk siswa yan
       "tanggal_selesai": "2026-09-28T10:15:00.000000Z"
     },
     {
-      "id": 2,
+      "id": "01a23456-7890-7abc-8def-0123456789b1",
       "nama_materi": "Tembung Krama Inggil",
       "deskripsi": "Sinau tembung krama kanggo pacelathon saben dinten.",
       "reward_exp": 120,
@@ -265,7 +270,7 @@ Mengambil seluruh unit materi berurutan beserta status pembukaan untuk siswa yan
       "tanggal_selesai": null
     },
     {
-      "id": 3,
+      "id": "01a23456-7890-7abc-8def-0123456789c1",
       "nama_materi": "Aksara Jawa Legena",
       "deskripsi": "Ngenal lan nulis 20 aksara Jawa nglegena.",
       "reward_exp": 150,
@@ -291,7 +296,7 @@ Mengambil detail unit beserta butir soal di dalamnya untuk disajikan pada halama
 {
   "data": {
     "level_materi": {
-      "id": 1,
+      "id": "01a23456-7890-7abc-8def-0123456789a1",
       "nama_materi": "Salam & Unggah-Ungguh Dasar",
       "deskripsi": "Sinau salam...",
       "reward_exp": 100,
@@ -300,8 +305,10 @@ Mengambil detail unit beserta butir soal di dalamnya untuk disajikan pada halama
     "status": "berjalan",
     "soal": [
       {
-        "id": 10,
-        "level_materi_id": 1,
+        "id": "01a23456-7890-7abc-8def-0123456789e1",
+        "kode": "sl00001",
+        "urutan": 1,
+        "level_materi_id": "01a23456-7890-7abc-8def-0123456789c1",
         "tipe_soal": "pilihan_ganda",
         "pertanyaan": "Salam nalika ketemu kanca ing wayah esuk yaiku ...",
         "opsi_jawaban": [
@@ -314,8 +321,10 @@ Mengambil detail unit beserta butir soal di dalamnya untuk disajikan pada halama
         "bobot_exp": 10
       },
       {
-        "id": 11,
-        "level_materi_id": 1,
+        "id": "01a23456-7890-7abc-8def-0123456789e2",
+        "kode": "sl00002",
+        "urutan": 2,
+        "level_materi_id": "01a23456-7890-7abc-8def-0123456789c1",
         "tipe_soal": "susun_kalimat",
         "pertanyaan": "Susun dadi ukara kang bener.",
         "opsi_jawaban": ["sekolah", "Kula", "tindak", "badhe"],
@@ -333,7 +342,7 @@ Mengambil detail unit beserta butir soal di dalamnya untuk disajikan pada halama
 Memvalidasi apakah prasyarat unit sebelumnya sudah diselesaikan.
 - **Endpoint:** `POST /materi/{levelMateriId}/mulai`
 - **Headers:** `Authorization: Bearer <token>`
-- **Respon Sukses (200 OK):** `{"message": "Sesi quiz dimulai.", "level_materi_id": 2}`
+- **Respon Sukses (200 OK):** `{"message": "Sesi quiz dimulai.", "level_materi_id": "01a23456-7890-7abc-8def-0123456789c2"}`
 - **Respon Error (403 Forbidden):** `{"message": "Materi belum tercapai. Selesaikan materi prasyarat terlebih dahulu."}`
 
 ---
@@ -350,21 +359,21 @@ Mengirimkan jawaban untuk satu butir soal. Sistem secara otomatis mengevaluasi j
 1. **Pilihan Ganda (`pilihan_ganda`):**
    ```json
    {
-     "soal_id": 10,
+     "soal_id": "01a23456-7890-7abc-8def-0123456789e1",
      "jawaban": "A"
    }
    ```
 2. **Susun Kalimat (`susun_kalimat`):**
    ```json
    {
-     "soal_id": 11,
+     "soal_id": "01a23456-7890-7abc-8def-0123456789e2",
      "jawaban": ["Kula", "badhe", "tindak", "sekolah"]
    }
    ```
 3. **Puzzle Pakaian Adat (`puzzle_pakaian_adat`):**
    ```json
    {
-     "soal_id": 12,
+     "soal_id": "01a23456-7890-7abc-8def-0123456789e3",
      "jawaban": ["Blangkon", "Beskap", "Stagen", "Jarik", "Selop"]
    }
    ```
@@ -372,7 +381,7 @@ Mengirimkan jawaban untuk satu butir soal. Sistem secara otomatis mengevaluasi j
    Mengirim array goresan kurva koordinat `[[{x, y}, ...]]`:
    ```json
    {
-     "soal_id": 13,
+     "soal_id": "01a23456-7890-7abc-8def-0123456789e1",
      "jawaban": {
        "paths": [
          [{"x": 50, "y": 40}, {"x": 55, "y": 70}, {"x": 80, "y": 70}]
@@ -415,7 +424,7 @@ Dipanggil saat seluruh butir soal dalam unit selesai dikerjakan untuk mengklaim 
 - **Request Body:**
 ```json
 {
-  "level_materi_id": 1
+  "level_materi_id": "01a23456-7890-7abc-8def-0123456789c1"
 }
 ```
 **Respon Sukses (200 OK):**
@@ -449,14 +458,14 @@ Dipanggil saat seluruh butir soal dalam unit selesai dikerjakan untuk mengklaim 
   },
   "levels": [
     {
-      "id": 1,
+      "id": "01a23456-7890-7abc-8def-0123456789a1",
       "nama_materi": "Salam & Unggah-Ungguh Dasar",
       "urutan": 1,
       "status": "selesai",
       "tanggal_selesai": "2026-09-28T10:15:00.000000Z"
     },
     {
-      "id": 2,
+      "id": "01a23456-7890-7abc-8def-0123456789b1",
       "nama_materi": "Tembung Krama Inggil",
       "urutan": 2,
       "status": "berjalan",
@@ -479,7 +488,7 @@ Menampilkan 50 siswa dengan perolehan EXP tertinggi.
   "leaderboard": [
     {
       "peringkat": 1,
-      "siswa_id": 2,
+      "siswa_id": "01a23456-7890-7abc-8def-0123456789a2",
       "nama_lengkap": "Siti Rahayu",
       "kelas": "7A",
       "total_exp": 520,
@@ -487,7 +496,7 @@ Menampilkan 50 siswa dengan perolehan EXP tertinggi.
     },
     {
       "peringkat": 2,
-      "siswa_id": 1,
+      "siswa_id": "01a23456-7890-7abc-8def-0123456789a1",
       "nama_lengkap": "Andi Prasetyo",
       "kelas": "7A",
       "total_exp": 260,
@@ -511,8 +520,8 @@ Siswa yang seluruh soal di semua unit pada suatu topik telah lulus (`skor_tertin
 ```json
 {
   "data": {
-    "id": 1,
-    "topik_id": 1,
+    "id": "01a23456-7890-7abc-8def-0123456789a1",
+    "topik_id": "01a23456-7890-7abc-8def-0123456789b1",
     "nomor_sertifikat": "SINAU/2026/T01/00001",
     "kode_verifikasi": "9d8a2a71-3d12-4a45-8b10-1f2e3d4c5b6a",
     "nama_siswa": "Siti Rahayu",
@@ -557,7 +566,7 @@ Chatbot edukasi khusus Bahasa & Budaya Jawa dengan guardrail korpus lokal.
     "Kamus Unggah-Ungguh Basa Jawa",
     "Korpus Tata Krama"
   ],
-  "session_id": 4,
+  "session_id": "01a23456-7890-7abc-8def-0123456789a9",
   "session_title": "Kapan wektu sing bener kanggo matur nganggo..."
 }
 ```
@@ -575,7 +584,7 @@ Chatbot edukasi khusus Bahasa & Budaya Jawa dengan guardrail korpus lokal.
 ```json
 {
   "session": {
-    "id": 4,
+    "id": "01a23456-7890-7abc-8def-0123456789a9",
     "judul": "Kapan wektu sing bener...",
     "messages": [
       {"role": "user", "pesan": "Kapan wektu..."},

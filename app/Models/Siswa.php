@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use App\Models\Concerns\PunyaKode;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -14,9 +15,14 @@ use Laravel\Sanctum\HasApiTokens;
 class Siswa extends Authenticatable
 {
     /** @use HasFactory<SiswaFactory> */
-    use HasApiTokens, HasFactory, Notifiable;
+    use PunyaKode, HasApiTokens, HasFactory, Notifiable;
 
     protected $table = 'siswa';
+
+    protected function prefiksKode(): string
+    {
+        return 'sw';
+    }
 
     protected $fillable = [
         'nis',

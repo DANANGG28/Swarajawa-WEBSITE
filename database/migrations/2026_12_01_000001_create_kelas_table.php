@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Kelas;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Collection;
@@ -11,7 +12,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('kelas', function (Blueprint $table) {
-            $table->id();
+            $table->uuid('id')->primary();
+            $table->string('kode', 16)->nullable()->unique();
             // Lebar kolom sengaja longgar: nama kelas lama di data siswa harus
             // tetap bisa dipindahkan apa adanya sebelum superadmin menggantinya.
             $table->string('nama', 20)->unique();
@@ -27,11 +29,13 @@ return new class extends Migration
         $now = now();
 
         foreach ($namaLama->concat($namaAwal)->unique()->values() as $nama) {
-            DB::table('kelas')->insertOrIgnore([
-                'nama' => $nama,
-                'created_at' => $now,
-                'updated_at' => $now,
-            ]);
+            // Insert lewat model, bukan DB::table(): id kini UUID dan diisi
+            // oleh trait PunyaKode, bukan default database.
+            if (Kelas::query()->where('nama', $nama)->exists()) {
+                continue;
+            }
+
+            Kelas::create(['nama' => $nama]);
         }
 
         $this->bakukanSiswa();
@@ -68,7 +72,7 @@ return new class extends Migration
      */
     private function bakukanRelasiGuru(): void
     {
-        $rows = DB::table('guru_siswa')->select('id', 'guru_id', 'siswa_id', 'kelas', 'mata_pelajaran')->get();
+        $rows = DB::table('guru_siswa')->select('guru_id', 'siswa_id', 'kelas', 'mata_pelajaran')->get();
 
         $terlihat = [];
         $duplikat = [];
@@ -82,7 +86,7 @@ return new class extends Migration
             ]);
 
             if (isset($terlihat[$kunci])) {
-                $duplikat[] = $row->id;
+                $duplikat[] = $row;
 
                 continue;
             }
@@ -90,8 +94,14 @@ return new class extends Migration
             $terlihat[$kunci] = true;
         }
 
-        if ($duplikat !== []) {
-            DB::table('guru_siswa')->whereIn('id', $duplikat)->delete();
+        // Pivot tidak punya surrogate id; hapus duplikat lewat kunci aslinya.
+        foreach ($duplikat as $row) {
+            DB::table('guru_siswa')
+                ->where('guru_id', $row->guru_id)
+                ->where('siswa_id', $row->siswa_id)
+                ->where('kelas', $row->kelas)
+                ->where('mata_pelajaran', $row->mata_pelajaran)
+                ->delete();
         }
 
         DB::table('guru_siswa')->whereNotNull('kelas')->update(['kelas' => DB::raw('UPPER(TRIM(kelas))')]);

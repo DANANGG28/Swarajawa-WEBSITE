@@ -9,8 +9,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('exp', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('siswa_id')->unique()->constrained('siswa')->cascadeOnDelete();
+            $table->uuid('id')->primary();
+            $table->string('kode', 16)->nullable()->unique();
+            $table->foreignUuid('siswa_id')->unique()->constrained('siswa')->cascadeOnDelete();
             $table->integer('total_exp')->default(0);
             $table->timestamps();
         });

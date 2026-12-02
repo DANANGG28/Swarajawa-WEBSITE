@@ -6,6 +6,7 @@ use App\Support\Pgvector;
 use Database\Factories\KorpusFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\Concerns\PunyaKode;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -13,9 +14,14 @@ use Illuminate\Support\Facades\Schema;
 class Korpus extends Model
 {
     /** @use HasFactory<KorpusFactory> */
-    use HasFactory;
+    use PunyaKode, HasFactory;
 
     protected $table = 'korpus';
+
+    protected function prefiksKode(): string
+    {
+        return 'kp';
+    }
 
     private static bool $vectorSearchSupported = false;
 

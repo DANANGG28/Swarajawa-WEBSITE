@@ -9,14 +9,16 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('guru_siswa', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('guru_id')->constrained('guru')->cascadeOnDelete();
-            $table->foreignId('siswa_id')->constrained('siswa')->cascadeOnDelete();
+            // Tabel pivot: pasangan (guru, siswa, kelas, mapel) sudah unik, jadi
+            // kolom itu sendiri yang menjadi primary key. Tidak ada surrogate id,
+            // sehingga `attach()` tidak butuh nilai yang di-generate di PHP.
+            $table->foreignUuid('guru_id')->constrained('guru')->cascadeOnDelete();
+            $table->foreignUuid('siswa_id')->constrained('siswa')->cascadeOnDelete();
             $table->string('kelas');
             $table->string('mata_pelajaran')->default('Bahasa Jawa');
             $table->timestamps();
 
-            $table->unique(['guru_id', 'siswa_id', 'kelas', 'mata_pelajaran'], 'guru_siswa_unik');
+            $table->primary(['guru_id', 'siswa_id', 'kelas', 'mata_pelajaran'], 'guru_siswa_pkey');
         });
     }
 

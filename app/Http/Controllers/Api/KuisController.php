@@ -33,7 +33,7 @@ class KuisController extends Controller
     public function jawab(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'soal_id' => ['required', 'integer', 'exists:soal,id'],
+            'soal_id' => ['required', 'uuid', 'exists:soal,id'],
             'jawaban' => ['present'],
         ]);
 
@@ -81,7 +81,7 @@ class KuisController extends Controller
     public function selesai(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'level_materi_id' => ['required', 'integer', 'exists:level_materi,id'],
+            'level_materi_id' => ['required', 'uuid', 'exists:level_materi,id'],
         ]);
 
         $siswa = $request->user();

@@ -3,12 +3,15 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
+use App\Models\Concerns\PunyaKode;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 
 class Kelas extends Model
 {
+    use PunyaKode;
+
     /**
      * Satu-satunya bentuk nama kelas yang sah: tingkat 1-2 digit lalu
      * maksimal 3 huruf rombel, mis. 7A, 10B, 12AB.
@@ -16,6 +19,11 @@ class Kelas extends Model
     public const NAMA_PATTERN = '/^[0-9]{1,2}[A-Z]{1,3}$/';
 
     protected $table = 'kelas';
+
+    protected function prefiksKode(): string
+    {
+        return 'kl';
+    }
 
     protected $fillable = [
         'nama',

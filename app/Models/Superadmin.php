@@ -5,6 +5,7 @@ namespace App\Models;
 use Database\Factories\SuperadminFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Models\Concerns\PunyaKode;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -12,9 +13,14 @@ use Laravel\Sanctum\HasApiTokens;
 class Superadmin extends Authenticatable
 {
     /** @use HasFactory<SuperadminFactory> */
-    use HasApiTokens, HasFactory, Notifiable;
+    use PunyaKode, HasApiTokens, HasFactory, Notifiable;
 
     protected $table = 'superadmin';
+
+    protected function prefiksKode(): string
+    {
+        return 'sa';
+    }
 
     protected $fillable = [
         'nama_lengkap',

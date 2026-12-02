@@ -15,6 +15,8 @@ class LevelMateriResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'kode' => $this->kode,
+            'topik_id' => $this->topik_id,
             'nama_materi' => $this->nama_materi,
             'deskripsi' => $this->deskripsi,
             'reward_exp' => (int) $this->reward_exp,

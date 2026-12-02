@@ -306,7 +306,7 @@ class SuperadminWebController extends Controller
 
         if ($role === 'superadmin') {
             $currentAdminId = Auth::guard('superadmin')->id();
-            if ((int) $id === (int) $currentAdminId) {
+            if ($id === (string) $currentAdminId) {
                 return redirect()->route('superadmin.guru')->with('error', 'Anda tidak dapat menghapus akun Anda sendiri.');
             }
 
@@ -625,12 +625,12 @@ class SuperadminWebController extends Controller
         $query = LevelMateri::with(['topik'])->withCount(['soal', 'pembahasan'])->orderBy('urutan');
 
         $request->validate([
-            'topik_id' => ['nullable', 'integer'],
+            'topik_id' => ['nullable', 'uuid'],
             'q' => ['nullable', 'string', 'max:255'],
         ]);
 
         if ($request->filled('topik_id')) {
-            $query->where('topik_id', $request->integer('topik_id'));
+            $query->where('topik_id', $request->input('topik_id'));
         }
 
         if ($request->filled('q')) {
@@ -648,7 +648,7 @@ class SuperadminWebController extends Controller
             'active' => 'level-materi',
             'levels' => $query->paginate(5)->withQueryString(),
             'topikList' => Topik::orderBy('urutan')->get(),
-            'filterTopikId' => $request->integer('topik_id') ?: null,
+            'filterTopikId' => $request->input('topik_id') ?: null,
         ]);
     }
 
@@ -722,7 +722,7 @@ class SuperadminWebController extends Controller
             return redirect()->route('superadmin.level-materi');
         }
 
-        $level = LevelMateri::findOrFail($request->integer('level_materi_id'));
+        $level = LevelMateri::findOrFail($request->input('level_materi_id'));
 
         $pembahasanList = Pembahasan::query()
             ->where('level_materi_id', $level->id)
@@ -780,11 +780,11 @@ class SuperadminWebController extends Controller
             return redirect()->route('superadmin.level-materi');
         }
 
-        $levelId = $request->integer('level_materi_id');
+        $levelId = $request->input('level_materi_id');
         $level = LevelMateri::findOrFail($levelId);
 
         $request->validate([
-            'pembahasan_id' => ['nullable', 'integer'],
+            'pembahasan_id' => ['nullable', 'uuid'],
             'tipe_soal' => ['nullable', 'string', Rule::in(array_keys($this->tipeList()))],
             'q' => ['nullable', 'string', 'max:255'],
         ]);
@@ -794,7 +794,7 @@ class SuperadminWebController extends Controller
             ->where('level_materi_id', $levelId);
 
         if ($request->filled('pembahasan_id')) {
-            $query->where('pembahasan_id', $request->integer('pembahasan_id'));
+            $query->where('pembahasan_id', $request->input('pembahasan_id'));
         }
 
         if ($request->filled('tipe_soal')) {
@@ -825,7 +825,7 @@ class SuperadminWebController extends Controller
             return redirect()->route('superadmin.level-materi');
         }
 
-        $levelId = $request->integer('level_materi_id');
+        $levelId = $request->input('level_materi_id');
         $level = LevelMateri::findOrFail($levelId);
 
         return view('superadmin.soal-create', [
@@ -836,7 +836,7 @@ class SuperadminWebController extends Controller
             'level' => $level,
             'levels' => LevelMateri::orderBy('urutan')->get(),
             'pembahasanList' => Pembahasan::where('level_materi_id', $levelId)->orderBy('urutan')->get(),
-            'selectedPembahasanId' => $request->integer('pembahasan_id') ?: null,
+            'selectedPembahasanId' => $request->input('pembahasan_id') ?: null,
             'tipeList' => $this->tipeList(),
         ]);
     }
@@ -967,7 +967,7 @@ class SuperadminWebController extends Controller
     private function validatedLevel(Request $request, ?LevelMateri $level = null): array
     {
         return $request->validate([
-            'topik_id' => ['nullable', 'integer', 'exists:topik,id'],
+            'topik_id' => ['nullable', 'uuid', 'exists:topik,id'],
             'nama_materi' => [
                 'required',
                 'string',
@@ -1002,10 +1002,10 @@ class SuperadminWebController extends Controller
      */
     private function validatedSoal(Request $request, AksaraJawaConverterService $converter, ?Soal $soal = null): array
     {
-        $levelId = $request->integer('level_materi_id');
+        $levelId = $request->input('level_materi_id');
         $data = $request->validate([
-            'level_materi_id' => ['required', 'integer', 'exists:level_materi,id'],
-            'pembahasan_id' => ['nullable', 'integer', Rule::exists('pembahasan', 'id')->where('level_materi_id', $levelId)],
+            'level_materi_id' => ['required', 'uuid', 'exists:level_materi,id'],
+            'pembahasan_id' => ['nullable', 'uuid', Rule::exists('pembahasan', 'id')->where('level_materi_id', $levelId)],
             'tipe_soal' => ['required', Rule::in(array_keys($this->tipeList()))],
             'pertanyaan' => [
                 'required',
@@ -1091,7 +1091,7 @@ class SuperadminWebController extends Controller
      */
     private function validatedPembahasan(Request $request, bool $withLevel = false, ?Pembahasan $pembahasan = null): array
     {
-        $levelId = $withLevel ? $request->integer('level_materi_id') : $pembahasan?->level_materi_id;
+        $levelId = $withLevel ? $request->input('level_materi_id') : $pembahasan?->level_materi_id;
 
         $rules = [
             'nama' => [
@@ -1104,7 +1104,7 @@ class SuperadminWebController extends Controller
         ];
 
         if ($withLevel) {
-            $rules['level_materi_id'] = ['required', 'integer', 'exists:level_materi,id'];
+            $rules['level_materi_id'] = ['required', 'uuid', 'exists:level_materi,id'];
         }
 
         return $request->validate($rules);

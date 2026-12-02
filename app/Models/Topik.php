@@ -2,12 +2,20 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\PunyaKode;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Topik extends Model
 {
+    use PunyaKode;
+
     protected $table = 'topik';
+
+    protected function prefiksKode(): string
+    {
+        return 'tp';
+    }
 
     protected $fillable = [
         'nama',

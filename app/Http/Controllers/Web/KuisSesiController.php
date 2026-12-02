@@ -91,7 +91,7 @@ class KuisSesiController extends Controller
                 ->with('error', 'Materi belum terbuka. Selesaikan level sebelumnya terlebih dahulu.');
         }
 
-        $pembahasanId = $request->integer('pembahasan_id') ?: null;
+        $pembahasanId = $request->input('pembahasan_id') ?: null;
         $pembahasan = $pembahasanId
             ? Pembahasan::where('level_materi_id', $levelMateri->id)->find($pembahasanId)
             : null;
@@ -108,8 +108,8 @@ class KuisSesiController extends Controller
         // Jika semua soal pada level/pembahasan ini sudah tuntas dan siswa ingin mengulang materi (replay)
         if (! $soal) {
             $soal = $pembahasan
-                ? Soal::where('pembahasan_id', $pembahasan->id)->orderBy('id')->first()
-                : Soal::where('level_materi_id', $levelMateri->id)->orderBy('id')->first();
+                ? Soal::where('pembahasan_id', $pembahasan->id)->orderBy('urutan')->first()
+                : Soal::where('level_materi_id', $levelMateri->id)->orderBy('urutan')->first();
         }
 
         if (! $soal) {
@@ -127,7 +127,7 @@ class KuisSesiController extends Controller
     public function jawab(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'soal_id' => ['required', 'integer', 'exists:soal,id'],
+            'soal_id' => ['required', 'uuid', 'exists:soal,id'],
             'jawaban' => ['present'],
         ]);
 
@@ -233,7 +233,7 @@ class KuisSesiController extends Controller
     public function latihanNgomongJawab(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'soal_id' => ['required', 'integer', 'exists:soal,id'],
+            'soal_id' => ['required', 'uuid', 'exists:soal,id'],
             'audio' => ['required', 'string', 'max:15000000'],
             'mock_transcript' => ['nullable', 'string', 'max:1000'],
         ]);
@@ -343,7 +343,7 @@ class KuisSesiController extends Controller
     {
         $data = $request->validate([
             'pertanyaan' => ['required', 'string', 'max:1000'],
-            'session_id' => ['nullable', 'integer'],
+            'session_id' => ['nullable', 'uuid'],
         ]);
 
         $siswa = $this->siswa();
@@ -438,7 +438,7 @@ class KuisSesiController extends Controller
         $soal = null;
 
         if (request()->filled('soal_id')) {
-            $requestedId = (int) request('soal_id');
+            $requestedId = (string) request('soal_id');
             $requestedSoal = Soal::query()->with(['levelMateri', 'pembahasan'])->find($requestedId);
 
             if ($requestedSoal) {
@@ -456,14 +456,14 @@ class KuisSesiController extends Controller
             ->where('tipe_soal', $tipe);
 
         if (request()->filled('level_materi_id')) {
-            $levelId = (int) request('level_materi_id');
+            $levelId = (string) request('level_materi_id');
             if ($accessibleLevelIds->contains($levelId)) {
                 $query->where('level_materi_id', $levelId);
             }
         }
 
         if (request()->filled('pembahasan_id')) {
-            $query->where('pembahasan_id', (int) request('pembahasan_id'));
+            $query->where('pembahasan_id', (string) request('pembahasan_id'));
         }
 
         if (! $soal) {
@@ -473,14 +473,12 @@ class KuisSesiController extends Controller
 
             $soal = (clone $query)
                 ->whereNotIn('id', $selesaiSoalIds)
-                ->orderBy('level_materi_id')
-                ->orderBy('id')
+                ->orderBy('urutan')
                 ->first();
 
             if (! $soal) {
                 $soal = (clone $query)
-                    ->orderBy('level_materi_id')
-                    ->orderBy('id')
+                    ->orderBy('urutan')
                     ->first();
             }
         }
@@ -490,11 +488,11 @@ class KuisSesiController extends Controller
         $levelId = request('level_materi_id') ?: $soal?->level_materi_id;
 
         if ($pembahasanId) {
-            $sessionSoalIds = Soal::where('pembahasan_id', $pembahasanId)->orderBy('id')->pluck('id')->all();
+            $sessionSoalIds = Soal::where('pembahasan_id', $pembahasanId)->orderBy('urutan')->pluck('id')->all();
         } elseif ($levelId) {
-            $sessionSoalIds = Soal::where('level_materi_id', $levelId)->orderBy('id')->pluck('id')->all();
+            $sessionSoalIds = Soal::where('level_materi_id', $levelId)->orderBy('urutan')->pluck('id')->all();
         } else {
-            $sessionSoalIds = (clone $query)->orderBy('id')->pluck('id')->all();
+            $sessionSoalIds = (clone $query)->orderBy('urutan')->pluck('id')->all();
         }
 
         $total = count($sessionSoalIds);
@@ -540,9 +538,9 @@ class KuisSesiController extends Controller
     }
 
     /**
-     * @return Collection<int, int>
+     * @return Collection<int, string>
      */
-    private function levelIds(int $siswaId)
+    private function levelIds(string $siswaId)
     {
         return ProgresSiswa::query()
             ->where('siswa_id', $siswaId)

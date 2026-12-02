@@ -89,11 +89,13 @@ class SertifikatService
                     'diterbitkan_pada' => $issuedAt,
                 ]);
 
+                // Nomor memakai kode record (bukan id): id kini UUID, dan
+                // nomor sertifikat harus tetap pendek serta stabil dibaca.
                 $sertifikat->nomor_sertifikat = sprintf(
-                    'SINAU/%s/T%02d/%05d',
+                    'SINAU/%s/T%02d/%s',
                     $issuedAt->format('Y'),
                     $urutan,
-                    $sertifikat->id
+                    $sertifikat->kode
                 );
                 $sertifikat->save();
 

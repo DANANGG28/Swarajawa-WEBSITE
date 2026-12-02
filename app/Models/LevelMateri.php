@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Database\Factories\LevelMateriFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\Concerns\PunyaKode;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -12,9 +13,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class LevelMateri extends Model
 {
     /** @use HasFactory<LevelMateriFactory> */
-    use HasFactory;
+    use PunyaKode, HasFactory;
 
     protected $table = 'level_materi';
+
+    protected function prefiksKode(): string
+    {
+        return 'lm';
+    }
 
     protected $fillable = [
         'topik_id',

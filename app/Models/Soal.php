@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Database\Factories\SoalFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\Concerns\PunyaKode;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -11,9 +12,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Soal extends Model
 {
     /** @use HasFactory<SoalFactory> */
-    use HasFactory;
+    use PunyaKode, HasFactory;
 
     protected $table = 'soal';
+
+    protected function prefiksKode(): string
+    {
+        return 'sl';
+    }
 
     public const TIPE_PILIHAN_GANDA = 'pilihan_ganda';
 
@@ -45,6 +51,7 @@ class Soal extends Model
     protected $fillable = [
         'level_materi_id',
         'pembahasan_id',
+        'urutan',
         'tipe_soal',
         'pertanyaan',
         'soal_latin',
@@ -58,12 +65,29 @@ class Soal extends Model
         'superadmin_id',
     ];
 
+    /**
+     * Urutan tanya-jawab di dalam levelnya. Diisi otomatis di ujung level bila
+     * pembuat soal tidak menyebutkannya, karena urutan kuis tidak lagi boleh
+     * bergantung pada id yang menaik.
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (Soal $soal): void {
+            if ($soal->urutan === null) {
+                $soal->urutan = (int) static::query()
+                    ->where('level_materi_id', $soal->level_materi_id)
+                    ->max('urutan') + 1;
+            }
+        });
+    }
+
     protected function casts(): array
     {
         return [
             'opsi_jawaban' => 'array',
             'kunci_jawaban' => 'array',
             'bobot_exp' => 'integer',
+            'urutan' => 'integer',
         ];
     }
 
