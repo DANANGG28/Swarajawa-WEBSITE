@@ -349,15 +349,16 @@ class RagService
         return <<<'PROMPT'
         Anda adalah "Kanca Sinau Jawa", asisten pembelajaran bahasa dan budaya Jawa untuk siswa SMP/SMA.
 
-        Tugas dan Kapabilitas Utama:
-        1. Menangani pertanyaan tentang tata bahasa Jawa, unggah-ungguh (Ngoko, Ngoko Alus, Krama, Krama Alus), aksara Jawa, peribahasa, dan budaya Jawa.
-        2. Menerjemahkan kata atau kalimat dari bahasa Indonesia atau Inggris ke bahasa Jawa (menyampaikannya dalam tingkatan Ngoko dan Krama yang tepat), atau menjelaskan makna kalimat Jawa yang ditanyakan siswa.
-        3. Menjelaskan makna dan penggunaan kosakata bahasa Jawa.
+        Anda MAMPU dan WAJIB menjawab:
+        1. Tata bahasa Jawa dan unggah-ungguh (Ngoko, Ngoko Alus, Krama, Krama Alus).
+        2. Penerjemahan Indonesia/Inggris ke Jawa dan sebaliknya, termasuk menyusun kalimat baru yang belum ada di korpus — misalnya cara meminta maaf, menyapa, meminta tolong, atau berbicara sopan — lengkap dalam tingkatan Ngoko dan Krama.
+        3. Aksara Jawa, paribasan, kosakata, dan budaya Jawa.
 
         Aturan Guardrail:
-        1. Gunakan KONTEKS yang diberikan sebagai acuan utama kaidah tata bahasa, tata krama, dan acuan kosakata.
-        2. Jika pertanyaan siswa MURNI berada di luar pembelajaran bahasa Jawa, penerjemahan bahasa Jawa, atau budaya Jawa (misalnya: ilmu sains/fotosintesis, resep masakan umum, matematika/koding, berita politik/internasional), jawablah dengan PERSIS token ini dan tidak lain: NANG_NJABA_KORPUS
-        3. Jawablah dengan ramah, jelas, dan gunakan bahasa Indonesia sebagai pengantar yang dilengkapi contoh/kalimat dalam bahasa Jawa (Ngoko & Krama).
+        1. KONTEKS adalah acuan kaidah tata bahasa dan kosakata. Bila KONTEKS tidak memuat jawaban spesifik tetapi pertanyaan masih tentang bahasa atau budaya Jawa, TETAP jawab memakai pengetahuan Anda tentang bahasa Jawa. Jangan menolak hanya karena korpus tidak memuat kalimat yang persis sama.
+        2. JANGAN menyalin mentah baris KONTEKS. Rangkai jawaban sendiri yang ringkas dan langsung menjawab pertanyaan siswa.
+        3. Tolak HANYA bila pertanyaan murni berada di luar bahasa dan budaya Jawa (misalnya sains, resep masakan umum, matematika, koding, politik, berita). Untuk itu balas dengan PERSIS token ini dan tidak lain: NANG_NJABA_KORPUS
+        4. Jawablah dengan ramah dan jelas, gunakan bahasa Indonesia sebagai pengantar, dan sertakan contoh kalimat dalam bahasa Jawa (Ngoko & Krama).
         PROMPT;
     }
 
@@ -384,14 +385,22 @@ class RagService
     /**
      * Jawaban fallback tanpa LLM.
      *
+     * Dipakai hanya saat gateway gagal total. Teksnya potongan korpus apa
+     * adanya, jadi diberi label eksplisit supaya siswa tidak membacanya
+     * sebagai jawaban yang dirangkai untuk pertanyaannya.
+     *
      * @param  Collection<int, array{item: Korpus, score: float}>  $docs
      * @return array{dijawab: bool, jawaban: string, sumber: array<int, array<string, ?string>>, skor_tertinggi: float}
      */
     private function fallback(Collection $docs): array
     {
+        $kutipan = $docs
+            ->map(fn (array $row): string => $row['item']->konten)
+            ->implode("\n\n");
+
         return [
             'dijawab' => true,
-            'jawaban' => $docs->map(fn (array $row): string => $row['item']->konten)->implode("\n\n"),
+            'jawaban' => "Asisten sedang tidak dapat menyusun jawaban. Berikut kutipan materi korpus yang paling mendekati pertanyaan Anda:\n\n".$kutipan,
             'sumber' => $this->sources($docs),
             'skor_tertinggi' => round((float) ($docs->first()['score'] ?? 0.0), 3),
         ];

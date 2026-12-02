@@ -16,7 +16,24 @@ return [
 
     'api_key' => env('AI_PROVIDER_API_KEY'),
 
-    'model' => env('AI_PROVIDER_MODEL', 'ag/gemini-3.8-flash'),
+    'model' => env('AI_PROVIDER_MODEL', 'ag/gemini-3-flash'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Model cadangan
+    |--------------------------------------------------------------------------
+    |
+    | Gateway membalas 404 "Requested entity was not found" untuk id model yang
+    | sudah tidak dilayani provider (mis. `ag/gemini-3.8-flash`) dan 429 saat
+    | kuota habis. Tanpa cadangan, ChatClient mengembalikan null dan chatbot
+    | diam-diam jatuh ke jawaban mentah korpus. `ChatClient` mencoba daftar ini
+    | berurutan setelah model utama gagal.
+    |
+    */
+    'fallback_models' => array_values(array_filter(array_map(
+        'trim',
+        explode(',', (string) env('AI_PROVIDER_FALLBACK_MODELS', 'gemini/gemini-3.5-flash-lite')),
+    ))),
 
     'timeout' => (int) env('AI_PROVIDER_TIMEOUT', 30),
 
@@ -25,12 +42,12 @@ return [
     | Model khusus feedback latihan ngomong
     |--------------------------------------------------------------------------
     |
-    | `gemini-3.8-flash` mengaktifkan reasoning token yang menambah ~2.8 detik.
-    | Varian `-low` mematikan itu: p50 3.0s vs 5.8s, akurasi setara pada uji
-    | koreksi teks Jawa. Model chat utama tidak diubah.
+    | Varian `-lite` memangkas reasoning token (~2.8 detik) pada uji koreksi
+    | teks Jawa. Varian `ag/*-low` sudah tidak dilayani gateway (404), jadi
+    | default diarahkan ke id `gemini/` yang masih hidup.
     |
     */
-    'feedback_model' => env('AI_FEEDBACK_MODEL', 'ag/gemini-3.8-flash-low'),
+    'feedback_model' => env('AI_FEEDBACK_MODEL', 'gemini/gemini-3.5-flash-lite'),
 
     /*
     |--------------------------------------------------------------------------

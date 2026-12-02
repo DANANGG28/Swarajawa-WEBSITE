@@ -16,6 +16,21 @@ use Throwable;
  */
 class ChatClient
 {
+    public const DEFAULT_MODEL = 'ag/gemini-3-flash';
+
+    /**
+     * Jawaban gateway yang menandakan id model tidak dilayani lagi. Gateway
+     * membalas 404 untuk sebagian id, tapi untuk id lama membalas 200 berisi
+     * catatan deprecasi; teks itu tidak boleh diteruskan sebagai jawaban.
+     *
+     * @var array<int, string>
+     */
+    private const UNAVAILABLE_MARKERS = [
+        'no longer available',
+        'requested entity was not found',
+        'model not found',
+    ];
+
     private readonly ?string $baseUrl;
 
     private readonly ?string $apiKey;
@@ -55,18 +70,58 @@ class ChatClient
             return null;
         }
 
+        foreach ($this->candidates($options) as $model) {
+            $content = $this->request($url, $messages, ['model' => $model] + $options);
+
+            if ($content !== null) {
+                return $content;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Model yang dicoba berurutan: model eksplisit (bila ada), model utama,
+     * lalu cadangan. Duplikat dibuang supaya model yang gagal tidak diulang.
+     *
+     * @param  array<string, mixed>  $options
+     * @return array<int, string>
+     */
+    private function candidates(array $options): array
+    {
+        $models = [
+            (string) ($options['model'] ?? ''),
+            (string) config('ai.model', ''),
+            ...(array) config('ai.fallback_models', []),
+        ];
+
+        $models = array_values(array_unique(array_filter(
+            array_map(fn ($m): string => trim((string) $m), $models),
+            fn (string $m): bool => $m !== '',
+        )));
+
+        return $models === [] ? [self::DEFAULT_MODEL] : $models;
+    }
+
+    /**
+     * @param  array<int, array{role: string, content: string}>  $messages
+     * @param  array<string, mixed>  $payload
+     */
+    private function request(string $url, array $messages, array $payload): ?string
+    {
         try {
             $response = Http::withToken((string) $this->apiKey)
                 ->acceptJson()
                 ->timeout($this->timeout)
                 ->post($url, array_merge([
-                    'model' => config('ai.model', 'ag/gemini-3.8-flash'),
                     'messages' => $messages,
                     'stream' => false,
-                ], $options));
+                ], $payload));
 
             if (! $response->successful()) {
                 Log::warning('ChatClient request failed', [
+                    'model' => $payload['model'] ?? null,
                     'status' => $response->status(),
                     'body' => mb_substr($response->body(), 0, 500),
                 ]);
@@ -76,11 +131,42 @@ class ChatClient
 
             $content = $response->json('choices.0.message.content');
 
-            return is_string($content) && trim($content) !== '' ? $content : null;
+            if (! is_string($content) || trim($content) === '') {
+                Log::warning('ChatClient empty content', ['model' => $payload['model'] ?? null]);
+
+                return null;
+            }
+
+            if ($this->isUnavailableNotice($content)) {
+                Log::warning('ChatClient model unavailable', [
+                    'model' => $payload['model'] ?? null,
+                    'body' => mb_substr($content, 0, 200),
+                ]);
+
+                return null;
+            }
+
+            return $content;
         } catch (Throwable $e) {
-            Log::warning('ChatClient exception', ['message' => $e->getMessage()]);
+            Log::warning('ChatClient exception', [
+                'model' => $payload['model'] ?? null,
+                'message' => $e->getMessage(),
+            ]);
 
             return null;
         }
+    }
+
+    private function isUnavailableNotice(string $content): bool
+    {
+        $content = mb_strtolower($content);
+
+        foreach (self::UNAVAILABLE_MARKERS as $marker) {
+            if (str_contains($content, $marker)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
