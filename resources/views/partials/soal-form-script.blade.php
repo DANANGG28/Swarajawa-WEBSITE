@@ -194,7 +194,7 @@
 
                     // Toggle switch
                     const toggleRow = document.createElement('div');
-                    toggleRow.className = 'grid grid-cols-1 sm:grid-cols-3 gap-3';
+                    toggleRow.className = 'grid grid-cols-1 gap-3';
                     const buildToggle = (name, label, checked, hint) => {
                         const wrap = document.createElement('label');
                         wrap.className = 'flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 cursor-pointer';
@@ -211,8 +211,6 @@
                         return { wrap, input };
                     };
                     const toggles = [
-                        buildToggle('ketik_pepet_mode', 'Mode Ketik Pêpêt', false, 'x = pêpêt (sxga → sega)'),
-                        buildToggle('ignore_space', 'Abaikan Spasi', false, 'Buang spasi pada hasil'),
                         buildToggle('aksara_swara_mode', 'Aksara Swara', true, 'Vokal awal pakai aksara swara'),
                     ];
                     toggles.forEach((t) => toggleRow.appendChild(t.wrap));
@@ -248,13 +246,6 @@
                     });
                     pathsWrap.appendChild(pathArea);
                     container.appendChild(pathsWrap);
-
-                    // Petunjuk (opsi)
-                    const petunjukWrap = document.createElement('div');
-                    petunjukWrap.className = 'flex flex-col gap-1.5';
-                    petunjukWrap.innerHTML = '<span class="font-bold text-caption text-gray-700">Petunjuk (opsional)</span>';
-                    petunjukWrap.appendChild(createInput(opsi.petunjuk || '', (val) => { opsi.petunjuk = val; }, 'Instruksi untuk siswa'));
-                    container.appendChild(petunjukWrap);
 
                     // Hidden inputs + preview logic
                     const hiddenLatin = form.querySelector('[data-soal-latin]');
@@ -294,9 +285,7 @@
                                 credentials: 'same-origin',
                                 body: JSON.stringify({
                                     soal_latin: latin,
-                                    ketik_pepet_mode: toggles[0].input.checked,
-                                    ignore_space: toggles[1].input.checked,
-                                    aksara_swara_mode: toggles[2].input.checked,
+                                    aksara_swara_mode: toggles[0].input.checked,
                                 }),
                             });
                             const data = await res.json();
