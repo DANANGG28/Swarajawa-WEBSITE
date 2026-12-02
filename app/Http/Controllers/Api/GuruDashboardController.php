@@ -20,7 +20,7 @@ class GuruDashboardController extends Controller
     {
         $request->validate([
             'kelas' => ['nullable', 'string', 'max:20'],
-            'nis' => ['nullable', 'string', 'max:30'],
+            'nis' => ['nullable', 'string', 'max:10'],
             'q' => ['nullable', 'string', 'max:255'],
         ]);
 

@@ -109,7 +109,7 @@ class SertifikatFlowTest extends TestCase
     {
         $seeded = $this->seedTopik('Aksara Nglegena', 1, 1);
         $siswa = Siswa::factory()->create([
-            'nis' => 'G999abc',
+            'nis' => null,
             'kelas' => null,
         ]);
 

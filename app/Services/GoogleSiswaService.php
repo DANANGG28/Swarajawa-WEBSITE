@@ -15,11 +15,15 @@ class GoogleSiswaService
 
     /**
      * Buat akun siswa baru dari data profil Google.
+     *
+     * Google tidak memberi NIS, jadi kolom itu dibiarkan kosong. Siswa wajib
+     * melengkapinya (bersama kelas) sebelum mengerjakan soal — lihat
+     * Siswa::profilBelumLengkap().
      */
     public function createFromGoogle(?string $nama, string $email): Siswa
     {
         $siswa = Siswa::create([
-            'nis' => $this->nisUnik(),
+            'nis' => null,
             'nama_lengkap' => $nama ?: Str::before($email, '@'),
             'jenis_kelamin' => 'L',
             'kelas' => null,
@@ -33,14 +37,5 @@ class GoogleSiswaService
         $this->progres->initialize($siswa);
 
         return $siswa;
-    }
-
-    private function nisUnik(): string
-    {
-        do {
-            $nis = 'G'.now()->format('ymd').Str::upper(Str::random(4));
-        } while (Siswa::query()->where('nis', $nis)->exists());
-
-        return $nis;
     }
 }

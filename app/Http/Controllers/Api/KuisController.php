@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\LevelMateri;
 use App\Models\ProgresSiswa;
+use App\Models\Siswa;
 use App\Models\Soal;
 use App\Services\GamificationService;
 use App\Services\JawabanService;
@@ -38,6 +39,10 @@ class KuisController extends Controller
 
         $siswa = $request->user();
         $soal = Soal::query()->with('levelMateri')->findOrFail($data['soal_id']);
+
+        if ($siswa->profilBelumLengkap()) {
+            return $this->tolakProfilBelumLengkap($siswa);
+        }
 
         if ($soal->levelMateri && ! $this->progres->canStart($siswa, $soal->levelMateri)) {
             return response()->json(['message' => 'Materi belum tercapai.'], 403);
@@ -82,6 +87,10 @@ class KuisController extends Controller
         $siswa = $request->user();
         $level = LevelMateri::query()->findOrFail($data['level_materi_id']);
 
+        if ($siswa->profilBelumLengkap()) {
+            return $this->tolakProfilBelumLengkap($siswa);
+        }
+
         if (! $this->progres->canStart($siswa, $level)) {
             return response()->json(['message' => 'Materi belum tercapai.'], 403);
         }
@@ -104,5 +113,18 @@ class KuisController extends Controller
             'total_exp' => $gamifikasi['total_exp'],
             'current_streak' => $gamifikasi['current_streak'],
         ]);
+    }
+
+    /**
+     * Sama dengan gerbang web: siswa yang NIS/kelasnya kosong tidak boleh
+     * mengumpulkan EXP dulu, karena sertifikatnya nanti tidak bisa diterbitkan.
+     */
+    private function tolakProfilBelumLengkap(Siswa $siswa): JsonResponse
+    {
+        return response()->json([
+            'message' => 'Lengkapi data diri (Kelas dan NIS) Anda terlebih dahulu sebelum mengerjakan kuis.',
+            'perlu_lengkapi_profil' => true,
+            'missing_fields' => $siswa->dataBelumLengkap(),
+        ], 403);
     }
 }

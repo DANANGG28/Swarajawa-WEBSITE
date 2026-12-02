@@ -61,10 +61,10 @@ Mendaftarkan akun siswa baru.
 - **Akses:** Publik (tanpa token)
 - **Aturan Validasi Form:**
   - `nama_lengkap` (wajib, string, max 255): **Hanya boleh huruf dan spasi** (`/^[a-zA-Z\s]+$/`). Tidak boleh ada angka atau simbol. Unik case-insensitive.
-  - `nis` (wajib, string, min 4, max 30): **Hanya boleh angka** (`/^[0-9]+$/`). **Tidak unik** (duplikat diperbolehkan).
+  - `nis` (wajib, string, min 4, max 10): **Hanya boleh angka** (`/^[0-9]+$/`). **Tidak unik** (duplikat diperbolehkan).
   - `jenis_kelamin` (wajib, enum): `'L'` atau `'P'`.
   - `kelas` (opsional, string, max 20): Harus nama kelas yang terdaftar (lihat `GET /kelas`), mis. `'7A'` atau `'10B'`. Bentuk baku otomatis: `'8b'` disimpan `'8B'`.
-  - `no_telpon` (opsional, string, min 9, max 20): Hanya angka (`/^[0-9]+$/`). **Wajib unik lintas seluruh akun** jika diisi.
+  - `no_telpon` (opsional, string, min 9, max 13): Hanya angka (`/^[0-9]+$/`). **Wajib unik lintas seluruh akun** jika diisi.
   - `email` (wajib, email, max 255): Wajib unik case-insensitive.
   - `password` (wajib, string, min 8).
 
@@ -344,6 +344,7 @@ Memvalidasi apakah prasyarat unit sebelumnya sudah diselesaikan.
 Mengirimkan jawaban untuk satu butir soal. Sistem secara otomatis mengevaluasi jawaban, memberikan skor (0-100), mencatat EXP, dan mengupdate streak siswa.
 - **Endpoint:** `POST /kuis/jawab`
 - **Headers:** `Authorization: Bearer <token>`
+- **Prasyarat:** NIS dan kelas wajib terisi. Bila `Siswa::profilBelumLengkap()` benar (akun Google dibuat tanpa NIS), endpoint menjawab `403` dengan `perlu_lengkapi_profil: true` dan `missing_fields`. Melengkapi lewat `PUT /profil/data` membuka kembali endpoint ini.
 
 #### A. Format Jawaban per `tipe_soal`:
 1. **Pilihan Ganda (`pilihan_ganda`):**
@@ -410,6 +411,7 @@ Mengirimkan jawaban untuk satu butir soal. Sistem secara otomatis mengevaluasi j
 Dipanggil saat seluruh butir soal dalam unit selesai dikerjakan untuk mengklaim `reward_exp` unit dan membuka unit materi berikutnya.
 - **Endpoint:** `POST /kuis/selesai`
 - **Headers:** `Authorization: Bearer <token>`
+- **Prasyarat:** Sama seperti `POST /kuis/jawab` — NIS dan kelas wajib terisi. Akun buatan Google mendaftar tanpa NIS, sehingga endpoint ini menjawab `403` dengan `perlu_lengkapi_profil: true` dan `missing_fields` sampai siswa melengkapi profil lewat `PUT /profil/data`.
 - **Request Body:**
 ```json
 {

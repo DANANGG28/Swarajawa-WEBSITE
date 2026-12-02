@@ -384,7 +384,7 @@
                                 <div class="relative">
                                     <span class="absolute left-3.5 top-3 text-gray-400 material-symbols-outlined text-[20px]">phone_iphone</span>
                                     <input type="tel" id="no_telpon" name="no_telpon" value="{{ old('no_telpon', $siswa->no_telpon) }}"
-                                           inputmode="numeric" pattern="[0-9]*" maxlength="16"
+                                           inputmode="numeric" pattern="[0-9]*" maxlength="13"
                                            oninput="this.value = this.value.replace(/[^0-9]/g, '')"
                                            placeholder="Contoh: 081234567890" class="w-full pl-11 pr-4 py-2.5 rounded-xl bg-surface-container-low border border-gray-200/80 focus:border-primary-500 focus:bg-white text-on-surface font-body text-sm outline-none transition-all">
                                 </div>

@@ -34,11 +34,11 @@ class GuruController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'nip' => ['required', 'string', 'regex:/^[0-9]+$/', 'min:8', 'max:25', 'unique:guru,nip'],
+            'nip' => ['required', 'string', 'regex:/^[0-9]+$/', 'min:8', 'max:20', 'unique:guru,nip'],
             'nama_lengkap' => ['required', 'string', 'max:255', 'regex:/^[a-zA-Z\s]+$/', new UniqueCaseInsensitive('guru', 'nama_lengkap', customMessage: 'Nama lengkap sudah terdaftar.')],
             'jenis_kelamin' => ['required', 'in:L,P'],
             'status_pegawaian' => ['nullable', 'string', 'in:PKWTT,PKWT,PPPK,PNS'],
-            'no_telpon' => ['nullable', 'string', 'regex:/^[0-9]+$/', 'min:9', 'max:16', new UniquePhoneNumber],
+            'no_telpon' => ['nullable', 'string', 'regex:/^[0-9]+$/', 'min:9', 'max:13', new UniquePhoneNumber],
             'email' => ['required', 'email', 'max:255', new UniqueUserEmail],
             'password' => ['required', 'string', 'min:6'],
         ]);
@@ -58,11 +58,11 @@ class GuruController extends Controller
     public function update(Request $request, Guru $guru): JsonResponse
     {
         $data = $request->validate([
-            'nip' => ['sometimes', 'string', 'regex:/^[0-9]+$/', 'min:8', 'max:25', 'unique:guru,nip,'.$guru->id],
+            'nip' => ['sometimes', 'string', 'regex:/^[0-9]+$/', 'min:8', 'max:20', 'unique:guru,nip,'.$guru->id],
             'nama_lengkap' => ['sometimes', 'string', 'max:255', 'regex:/^[a-zA-Z\s]+$/', new UniqueCaseInsensitive('guru', 'nama_lengkap', ignoreId: $guru->id, customMessage: 'Nama lengkap sudah terdaftar.')],
             'jenis_kelamin' => ['sometimes', 'in:L,P'],
             'status_pegawaian' => ['nullable', 'string', 'in:PKWTT,PKWT,PPPK,PNS'],
-            'no_telpon' => ['nullable', 'string', 'regex:/^[0-9]+$/', 'min:9', 'max:16', new UniquePhoneNumber('guru', $guru->id)],
+            'no_telpon' => ['nullable', 'string', 'regex:/^[0-9]+$/', 'min:9', 'max:13', new UniquePhoneNumber('guru', $guru->id)],
             'email' => ['sometimes', 'email', 'max:255', new UniqueUserEmail('guru', $guru->id)],
             'password' => ['nullable', 'string', 'min:6'],
         ]);

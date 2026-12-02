@@ -163,7 +163,7 @@
                             <div class="relative">
                                 <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-[18px]">badge</span>
                                 <input type="text" name="nip" id="nipInput" value="{{ old('nip') }}" required
-                                       inputmode="numeric" pattern="[0-9]*" maxlength="25"
+                                       inputmode="numeric" pattern="[0-9]*" maxlength="20"
                                        oninput="this.value = this.value.replace(/[^0-9]/g, '')"
                                        placeholder="Contoh: 198501012010011001"
                                        class="w-full rounded-xl border border-gray-200 bg-gray-50 pl-11 pr-4 py-3 font-body text-body outline-none focus:border-primary-500 focus:bg-white transition-all">
@@ -247,7 +247,7 @@
                             <div class="relative">
                                 <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-[18px]">call</span>
                                 <input type="tel" name="no_telpon" value="{{ old('no_telpon') }}"
-                                       inputmode="numeric" pattern="[0-9]*" maxlength="16"
+                                       inputmode="numeric" pattern="[0-9]*" maxlength="13"
                                        oninput="this.value = this.value.replace(/[^0-9]/g, '')"
                                        placeholder="08xxxxxxxxxx"
                                        class="w-full rounded-xl border border-gray-200 bg-gray-50 pl-11 pr-4 py-3 font-body text-body outline-none focus:border-primary-500 focus:bg-white transition-all">

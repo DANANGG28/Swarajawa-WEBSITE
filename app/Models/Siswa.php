@@ -69,12 +69,9 @@ class Siswa extends Authenticatable
             $missing['kelas'] = 'Kelas belum dipilih / diisi';
         }
 
-        // 2. NIS (wajib berupa angka valid, bukan kode acak placeholder Google auth)
-        $nis = trim((string) $this->nis);
-        if (empty($nis)) {
+        // 2. NIS (wajib; akun Google dibuat tanpa NIS)
+        if (empty(trim((string) $this->nis))) {
             $missing['nis'] = 'Nomor Induk Siswa (NIS) belum diisi';
-        } elseif (str_starts_with($nis, 'G') && ! ctype_digit(substr($nis, 1))) {
-            $missing['nis'] = 'NIS masih berupa kode acak sementara dari Google Login';
         }
 
         return $missing;

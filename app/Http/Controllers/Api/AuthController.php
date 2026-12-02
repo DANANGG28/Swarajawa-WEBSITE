@@ -34,11 +34,11 @@ class AuthController extends Controller
     public function registerSiswa(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'nis' => ['required', 'string', 'regex:/^[0-9]+$/', 'min:4', 'max:30'],
+            'nis' => ['required', 'string', 'regex:/^[0-9]+$/', 'min:4', 'max:10'],
             'nama_lengkap' => ['required', 'string', 'max:255', 'regex:/^[a-zA-Z\s]+$/', new UniqueCaseInsensitive('siswa', 'nama_lengkap', customMessage: 'Nama lengkap sudah terdaftar.')],
             'jenis_kelamin' => ['required', 'in:L,P'],
             'kelas' => ['nullable', 'string', 'max:20', new KelasTerdaftar],
-            'no_telpon' => ['nullable', 'string', 'regex:/^[0-9]+$/', 'min:9', 'max:20', new UniquePhoneNumber],
+            'no_telpon' => ['nullable', 'string', 'regex:/^[0-9]+$/', 'min:9', 'max:13', new UniquePhoneNumber],
             'email' => ['required', 'email', 'max:255', new UniqueUserEmail],
             'password' => ['required', 'string', 'min:8'],
         ]);

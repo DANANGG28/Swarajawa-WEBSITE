@@ -523,10 +523,10 @@ class QuizFlowTest extends TestCase
         $level = $this->level(1);
         $soal = $this->pilihanGanda($level);
 
-        // Siswa yang mendaftar via Google: kelas kosong dan NIS berawalan 'G'
+        // Siswa yang mendaftar via Google: kelas dan NIS masih kosong.
         $siswa = Siswa::factory()->create([
             'kelas' => null,
-            'nis' => 'G260928ABCD',
+            'nis' => null,
         ]);
         $this->siswaDenganProgres($level); // pastikan progres siap
         ProgresSiswa::create([
