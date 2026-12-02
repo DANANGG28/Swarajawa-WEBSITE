@@ -8,7 +8,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
 /**
- * Snapshot permanen sertifikat penyelesaian topik milik siswa.
+ * Snapshot sertifikat penyelesaian topik milik siswa.
+ *
+ * Satu siswa bisa memiliki beberapa versi (riwayat) per topik: hanya satu yang
+ * `berlaku`, yaitu versi yang sidik soalnya cocok dengan susunan soal terkini.
  */
 class SertifikatSiswa extends Model
 {
@@ -26,6 +29,8 @@ class SertifikatSiswa extends Model
         'topik_id',
         'nomor_sertifikat',
         'kode_verifikasi',
+        'sidik_soal',
+        'berlaku',
         'nama_siswa_snapshot',
         'nis_snapshot',
         'kelas_snapshot',
@@ -40,6 +45,7 @@ class SertifikatSiswa extends Model
     protected function casts(): array
     {
         return [
+            'berlaku' => 'boolean',
             'urutan_topik_snapshot' => 'integer',
             'total_unit_snapshot' => 'integer',
             'total_soal_snapshot' => 'integer',
@@ -89,6 +95,7 @@ class SertifikatSiswa extends Model
             'total_unit' => (int) $this->total_unit_snapshot,
             'total_soal' => (int) $this->total_soal_snapshot,
             'rata_skor' => (int) $this->rata_skor_snapshot,
+            'berlaku' => (bool) $this->berlaku,
             'diterbitkan_pada' => $this->diterbitkan_pada?->toIso8601String(),
             'penerbit' => 'SINAU APP',
             'download_url' => url("/api/topik/{$this->topik_id}/sertifikat/download"),

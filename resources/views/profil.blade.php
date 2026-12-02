@@ -361,11 +361,8 @@
                                     <div class="bg-surface-container-lowest/80 p-4 sm:p-6 rounded-2xl shadow-sm flex flex-col justify-between items-center opacity-90 border border-gray-200 group hover:opacity-100 transition-all">
                                         <div class="flex flex-col items-center text-center gap-3 sm:gap-3.5 w-full">
                                             <!-- Geometric Container: Grayscale with Lock and Inner Icon -->
-                                            <div class="relative w-16 h-16 sm:w-20 sm:h-20 bg-gray-200 flex items-center justify-center shrink-0 text-gray-400 {{ $badge['shape'] ?? 'clip-hexagon' }} shadow-inner">
+                                            <div class="w-16 h-16 sm:w-20 sm:h-20 bg-gray-200 flex items-center justify-center shrink-0 text-gray-400 {{ $badge['shape'] ?? 'clip-hexagon' }} shadow-inner">
                                                 <span class="material-symbols-outlined text-2xl sm:text-3xl text-gray-500">{{ $badge['icon'] ?? 'lock' }}</span>
-                                                <div class="absolute bottom-1 right-1 w-5 h-5 rounded-full bg-gray-600 text-white flex items-center justify-center text-[10px] shadow">
-                                                    <span class="material-symbols-outlined text-[12px]">lock</span>
-                                                </div>
                                             </div>
                                             <div class="flex flex-col items-center text-center min-w-0 w-full">
                                                 <span class="font-label-upper text-[10px] sm:text-[11px] text-gray-500 uppercase font-semibold">{{ $badge['kategori'] }} <span class="mx-0.5">•</span> TERKUNCI</span>
@@ -384,9 +381,9 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="w-full mt-3 sm:mt-4 pt-2 bg-surface-container-low p-2 sm:p-2.5 rounded-xl text-[11px] sm:text-xs text-gray-600 flex items-center justify-center gap-1.5 border border-gray-100 text-center">
-                                            <span class="material-symbols-outlined text-xs text-primary-600 shrink-0">flag</span>
-                                            <span class="leading-tight">{{ $badge['syarat_text'] }}</span>
+                                        <div class="w-full mt-3 sm:mt-4 pt-2 bg-surface-container-low p-2 sm:p-2.5 rounded-xl text-[11px] sm:text-xs text-gray-600 flex items-center justify-between gap-1.5 border border-gray-100">
+                                            <span class="leading-tight text-left">{{ $badge['syarat_text'] }}</span>
+                                            <span class="material-symbols-outlined text-xs text-primary-600 shrink-0">lock</span>
                                         </div>
                                     </div>
                                 @endforeach

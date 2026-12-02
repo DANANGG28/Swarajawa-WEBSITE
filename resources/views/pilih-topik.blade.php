@@ -183,10 +183,11 @@
                                 <span>Lengkapi NIS &amp; Kelas untuk Unduh Sertifikat</span>
                             </a>
                         @else
+                            @php $perluTerbitUlang = !empty($sertifikatInfo['perlu_terbit_ulang']); @endphp
                             <button type="button"
                                     disabled
                                     aria-label="Download Sertifikat untuk {{ $topik->nama }} (terkunci)"
-                                    title="Selesaikan seluruh soal pada topik ini (skor minimal 70) untuk membuka sertifikat"
+                                    title="{{ $perluTerbitUlang ? 'Soal topik ini baru diperbarui. Luluskan seluruh soal terbaru (skor minimal 70) untuk menerbitkan sertifikat baru.' : 'Selesaikan seluruh soal pada topik ini (skor minimal 70) untuk membuka sertifikat' }}"
                                     class="mt-2.5 inline-flex items-center justify-center gap-2 w-full min-h-[44px] py-3 px-4 rounded-2xl text-sm font-black bg-gray-200 border-2 border-gray-300 text-slate-600 cursor-not-allowed select-none">
                                 <svg class="w-4 h-4 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" viewBox="0 0 24 24">
                                     <rect height="11" rx="2" ry="2" width="18" x="3" y="11"></rect>
@@ -194,6 +195,11 @@
                                 </svg>
                                 <span>Download Sertifikat (Terkunci)</span>
                             </button>
+                            @if($perluTerbitUlang)
+                                <p class="mt-2 text-center text-[11px] font-bold text-amber-700">
+                                    Soal topik ini baru diperbarui. Kerjakan seluruh soal terbaru untuk menerbitkan sertifikat baru.
+                                </p>
+                            @endif
                         @endif
                     </section>
                 @empty
