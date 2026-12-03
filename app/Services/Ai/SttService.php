@@ -7,12 +7,20 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Speech-to-Text Bahasa Jawa (ElevenLabs Scribe, `scribe_v2`) — FR-7.
+ * Speech-to-Text Bahasa Jawa — FR-7.
+ *
+ * Dua provider dengan karakter berbeda:
+ * - ElevenLabs Scribe (`scribe_v2`) akurat untuk `jav`; bahasa Jawa krama
+ *   ditranskripsi hampir persis. Latensi ~1-1,5 detik per kalimat pendek.
+ * - Groq Whisper LPU (`whisper-large-v3`) jauh lebih cepat (~0,3 detik) tapi
+ *   kosakata Jawanya buruk: "nyuwun" → "nyewon", "kula badhe" → "kulobade",
+ *   "sugeng enjing" → "sugeng enjing" (acak per rekaman). Karena itu Groq
+ *   hanya cadangan, bukan pilihan utama.
  *
  * Kode bahasa Jawa di ElevenLabs adalah `jav` (ISO 639-3), bukan `jv-ID`
- * (format BCP-47) — jangan tertukar.
+ * (format BCP-47) — jangan tertukar. Groq justru menolak `jw` dan menerima `jv`.
  *
- * Mode mock dipakai saat ELEVENLABS_API_KEY kosong / API gagal. Untuk demo
+ * Mode mock dipakai saat kredensial kosong / semua API gagal. Untuk demo
  * & pengujian, klien boleh mengirim `mock_transcript` agar alur penilaian
  * tetap teruji (PRD §9 mitigasi).
  */
@@ -96,6 +104,10 @@ class SttService
     /**
      * Transkripsi berkas audio (UploadedFile atau path lokal).
      *
+     * Provider dicoba berurutan sesuai `services.stt.driver`; provider tanpa
+     * kredensial dilewati. Driver yang gagal tidak menghentikan alur selama
+     * provider lain tersedia.
+     *
      * @return array{mock: bool, language: string, transcript: ?string, text: ?string, confidence: ?float, error: ?string}
      */
     public function transcribeFile(UploadedFile|string $audio, string $languageCode = 'jav', ?string $mockTranscript = null): array
@@ -106,48 +118,86 @@ class SttService
             return $this->mock($languageCode, $mockTranscript);
         }
 
-        $driver = config('services.stt.driver', 'groq');
-        $hasGroq = filled(config('services.groq.api_key'));
-        $hasElevenLabs = filled(config('services.elevenlabs.api_key'));
         $lastError = null;
 
-        if ($driver === 'groq' && $hasGroq) {
-            $res = $this->transcribeWithGroq($audio, $languageCode, $mockTranscript);
-            if (($res['success'] ?? false) === true) {
-                unset($res['success']);
+        foreach ($this->providerOrder() as $provider) {
+            $result = match ($provider) {
+                'elevenlabs' => $this->transcribeWithElevenLabs($audio, $languageCode, $mockTranscript),
+                'groq' => $this->transcribeWithGroq($audio, $languageCode, $mockTranscript),
+                default => null,
+            };
 
-                return $res;
+            if ($result === null) {
+                continue;
             }
-            $lastError = $res['error'] ?? null;
-            Log::info('Groq STT gagal, mencoba fallback ke ElevenLabs jika tersedia.');
-        }
 
-        if ($hasElevenLabs) {
-            return $this->transcribeWithElevenLabs($audio, $languageCode, $mockTranscript);
+            if (($result['mock'] ?? true) === false && ($result['error'] ?? null) === null) {
+                unset($result['success']);
+
+                return $result;
+            }
+
+            $lastError = $result['error'] ?? $lastError;
+            Log::info("STT {$provider} gagal, mencoba provider berikutnya bila tersedia.", [
+                'error' => $lastError,
+            ]);
         }
 
         return $this->mock($languageCode, $mockTranscript, $lastError ?? 'STT provider tidak merespons.');
     }
 
     /**
-     * Transkripsi via Groq Whisper LPU (~250ms).
+     * Urutan provider: driver terkonfigurasi lebih dulu, sisanya cadangan.
+     *
+     * @return array<int, string>
+     */
+    private function providerOrder(): array
+    {
+        $driver = (string) config('services.stt.driver', 'elevenlabs');
+        $has = [
+            'elevenlabs' => filled(config('services.elevenlabs.api_key')),
+            'groq' => filled(config('services.groq.api_key')),
+        ];
+
+        $preferred = array_key_exists($driver, $has) ? $driver : 'elevenlabs';
+        $order = [$preferred, ...array_keys(array_diff_key($has, [$preferred => true]))];
+
+        return array_values(array_filter($order, fn (string $p): bool => $has[$p]));
+    }
+
+    /**
+     * Transkripsi via Groq Whisper LPU.
+     *
+     * @return array{success: bool, mock?: bool, language?: string, transcript?: string, text?: string, confidence?: ?float, error: ?string}
      */
     public function transcribeWithGroq(UploadedFile|string $audio, string $languageCode = 'jv', ?string $mockTranscript = null): array
     {
         $filePath = $audio instanceof UploadedFile ? $audio->getRealPath() : $audio;
         $fileName = $audio instanceof UploadedFile ? $audio->getClientOriginalName() : basename($audio);
         $groqLang = ($languageCode === 'jav' || $languageCode === 'jw') ? 'jv' : $languageCode;
+
+        $payload = [
+            'model' => config('services.groq.whisper_model', 'whisper-large-v3'),
+            'language' => $groqLang,
+            'temperature' => 0,
+            'response_format' => 'verbose_json',
+        ];
+
+        // Whisper tidak punya model khusus Jawa: tanpa petunjuk kosakata, kata
+        // krama ditebak sebagai kata Indonesia/Inggris. Prompt glosarium hanya
+        // dikirim bila diisi lewat env, karena bisa memengaruhi rekaman yang
+        // sebenarnya berbahasa Indonesia.
+        $glossary = trim((string) config('services.groq.prompt', ''));
+        if ($glossary !== '' && $groqLang === 'jv') {
+            $payload['prompt'] = $glossary;
+        }
+
         try {
             $response = Http::withHeaders([
                 'Authorization' => 'Bearer '.config('services.groq.api_key'),
             ])->timeout(30)->attach(
                 'file', fopen($filePath, 'r'), $fileName
-            )->post(config('services.groq.transcription_url', 'https://api.groq.com/openai/v1/audio/transcriptions'), [
-                'model' => config('services.groq.whisper_model', 'whisper-large-v3'),
-                'language' => $groqLang,
-                'temperature' => 0,
-                'response_format' => 'verbose_json',
-            ]);
+            )->post(config('services.groq.transcription_url', 'https://api.groq.com/openai/v1/audio/transcriptions'), $payload);
 
             if ($response->failed()) {
                 Log::warning('Groq Whisper STT gagal', ['status' => $response->status(), 'body' => $response->body()]);

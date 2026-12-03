@@ -149,4 +149,78 @@ class ChatClientTest extends TestCase
 
         Http::assertSentCount(2);
     }
+
+    /**
+     * Gateway bisa mati total (DNS/refused/timeout). Tanpa cadangan Groq,
+     * Voice Tutor kehilangan kemampuan menjawab dan hanya memakai template.
+     */
+    public function test_falls_back_to_groq_when_gateway_is_unreachable(): void
+    {
+        config()->set('services.groq.chat_url', 'https://api.groq.test/openai/v1/chat/completions');
+        config()->set('services.groq.api_key', 'gsk_test');
+        config()->set('services.groq.chat_model', 'qwen/qwen3.8-27b');
+
+        Http::fake([
+            'ai.sinau-app.my.id/*' => fn () => throw new \Illuminate\Http\Client\ConnectionException('Connection refused'),
+            'api.groq.test/*' => Http::response(['choices' => [['message' => ['content' => 'Nyuwun pangapunten, Pak.']]]]),
+        ]);
+
+        $content = app(ChatClient::class)->complete([['role' => 'user', 'content' => 'hi']]);
+
+        $this->assertSame('Nyuwun pangapunten, Pak.', $content);
+
+        Http::assertSent(fn ($request): bool => str_contains($request->url(), 'api.groq.test')
+            && $request['model'] === 'qwen/qwen3.8-27b');
+    }
+
+    /**
+     * Gateway yang membalas 5xx berarti hidup; jangan pindah provider, karena
+     * galat model/gateway harus terlihat sebagai kegagalan, bukan dialihkan.
+     */
+    public function test_does_not_use_groq_when_gateway_answers_with_an_error(): void
+    {
+        config()->set('services.groq.chat_url', 'https://api.groq.test/openai/v1/chat/completions');
+        config()->set('services.groq.api_key', 'gsk_test');
+
+        Http::fake(['*/chat/completions' => Http::response(['error' => 'boom'], 503)]);
+
+        $this->assertNull(app(ChatClient::class)->complete([['role' => 'user', 'content' => 'hi']]));
+
+        Http::assertNotSent(fn ($request): bool => str_contains($request->url(), 'api.groq.test'));
+    }
+
+    /**
+     * Groq membalas 400 `json_validate_failed` bila JSON terpotong batas token.
+     * Request yang sama diulang tanpa mode JSON, dan parser tutor tetap bekerja.
+     */
+    public function test_groq_retries_without_json_mode_when_json_validation_fails(): void
+    {
+        config()->set('services.groq.chat_url', 'https://api.groq.test/openai/v1/chat/completions');
+        config()->set('services.groq.api_key', 'gsk_test');
+
+        Http::fake([
+            'ai.sinau-app.my.id/*' => fn () => throw new \Illuminate\Http\Client\ConnectionException('refused'),
+            'api.groq.test/*' => Http::sequence()
+                ->push(['error' => ['code' => 'json_validate_failed']], 400)
+                ->push(['choices' => [['message' => ['content' => '{"balasan_teks":"Pintar!"}']]]], 200),
+        ]);
+
+        $content = app(ChatClient::class)->complete(
+            [['role' => 'user', 'content' => 'hi']],
+            ['response_format' => ['type' => 'json_object']],
+        );
+
+        $this->assertSame('{"balasan_teks":"Pintar!"}', $content);
+
+        $requests = [];
+        Http::assertSent(function ($request) use (&$requests): bool {
+            if (str_contains($request->url(), 'api.groq.test')) {
+                $requests[] = $request['response_format'] ?? null;
+            }
+
+            return true;
+        });
+
+        $this->assertSame([['type' => 'json_object'], null], $requests);
+    }
 }

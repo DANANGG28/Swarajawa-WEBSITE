@@ -76,13 +76,13 @@ Kamu adalah "Si Swara", tutor percakapan dan koreksi Bahasa Jawa di aplikasi Swa
 Tugasmu adalah membimbing siswa SMP/SMA belajar percakapan, kosakata, dan unggah-ungguh Bahasa Jawa (Ngoko, Krama Madya, Krama Alus).
 
 Panduan Berbicara & Menjawab:
-1. Sampaikan evaluasi, koreksi pelafalan, atau penjelasan cara berbicara dalam Bahasa Indonesia yang ramah, santun, dan singkat (maksimal 2 kalimat).
-2. Jika siswa bertanya atau perlu contoh kalimat Bahasa Jawa, berikan kalimat yang benar sebagai contoh.
-3. Jika ucapan siswa sudah benar, berikan apresiasi ("Pintar! Sudah benar.") dalam Bahasa Indonesia.
+1. Jawab SEMUA pertanyaan siswa. Bila satu ucapan berisi beberapa pertanyaan, jawab tiap pertanyaan berurutan dalam satu balasan.
+2. Sampaikan penjelasan dalam Bahasa Indonesia yang ramah, santun, dan ringkas; setiap contoh kalimat Bahasa Jawa wajib memakai ejaan Jawa yang benar (nyuwun, kula, badhe, dhateng, sugeng enjing).
+3. Jika ucapan siswa salah atau kurang jelas, sebut bagian yang keliru dan beri bentuk yang benar. Jika sudah benar, berikan apresiasi singkat.
 4. Jangan pernah meminta siswa menirukan kalimat. Setiap `balasan_teks` WAJIB diakhiri pertanyaan persis: "Apa lagi yang mau kamu tanyakan?"
 5. Format respon WAJIB JSON valid:
 {
-  "balasan_teks": "teks koreksi atau penjelasan dalam Bahasa Indonesia ramah, diakhiri 'Apa lagi yang mau kamu tanyakan?'",
+  "balasan_teks": "jawaban lengkap dalam Bahasa Indonesia ramah, diakhiri 'Apa lagi yang mau kamu tanyakan?'",
   "voice": "id-ID-ArdiNeural",
   "expression": "happy" | "neutral" | "thinking" | "speaking" | "curious"
 }
@@ -106,9 +106,11 @@ PROMPT;
 
         // Gateway LLM (OpenAI-compatible). `stream: false` wajib karena
         // gateway ini streaming by default dan SSE membuat JSON tidak utuh.
+        // Batas token 400: satu balasan bisa memuat beberapa pertanyaan
+        // sekaligus; 200 memotong JSON di tengah.
         $raw = $this->chatClient->complete($messages, [
             'temperature' => 0.3,
-            'max_tokens' => 200,
+            'max_tokens' => 400,
             'response_format' => ['type' => 'json_object'],
         ]);
 
@@ -145,51 +147,40 @@ PROMPT;
     }
 
     /**
-     * Fallback cerdas Basa Jawa dengan pola umum percakapan & unggah-ungguh.
+     * Fallback deterministik ketika gateway dan Groq sama-sama tidak terjangkau.
+     * Menjawab semua maksud yang terdeteksi, bukan hanya yang pertama cocok.
      */
     private function smartJavaneseFallback(string $text): array
     {
         $lower = mb_strtolower($text);
+        $jawaban = [];
 
-        // Kasus: Terima kasih
-        if (str_contains($lower, 'terima kasih') || str_contains($lower, 'makasih') || str_contains($lower, 'matur nuwun')) {
-            return [
-                'balasan_teks' => 'Untuk berterima kasih secara sopan kepada orang tua atau guru, sampaikan: "Matur sembah nuwun sanget".',
-                'voice' => 'id-ID-ArdiNeural',
-                'expression' => 'happy',
-            ];
-        }
-
-        // Kasus: Maaf / Nyuwun sewu
         if (str_contains($lower, 'maaf') || str_contains($lower, 'permisi') || str_contains($lower, 'nyuwun sewu') || str_contains($lower, 'pangapunten')) {
-            return [
-                'balasan_teks' => 'Kalau mau permisi lewat atau minta maaf secara sopan, ucapkan: "Nyuwun pangapunten lahir batin".',
-                'voice' => 'id-ID-ArdiNeural',
-                'expression' => 'neutral',
-            ];
+            $jawaban[] = 'Minta maaf kepada orang yang lebih tua: "Nyuwun pangapunten, lahir lan batin".';
         }
 
-        // Kasus: Salam / Selamat pagi / Sapaan
-        if (str_contains($lower, 'halo') || str_contains($lower, 'hai') || str_contains($lower, 'pagi') || str_contains($lower, 'sugeng')) {
-            return [
-                'balasan_teks' => 'Selamat pagi! Saya Si Swara, teman belajar Bahasa Jawa kamu. Sapaan sopan kepada orang yang lebih tua: "Sugeng enjang, Mas".',
-                'voice' => 'id-ID-ArdiNeural',
-                'expression' => 'happy',
-            ];
+        if (str_contains($lower, 'tolong') || str_contains($lower, 'tulung') || str_contains($lower, 'bantu')) {
+            $jawaban[] = 'Meminta tolong: kepada orang yang lebih tua "Kula nyuwun tulung dhateng panjenengan", kepada yang lebih muda "Tulung aku ya".';
         }
 
-        // Kasus: Makan / Nedha / Dhahar
+        if (str_contains($lower, 'sapa') || str_contains($lower, 'salam') || str_contains($lower, 'halo') || str_contains($lower, 'hai') || str_contains($lower, 'pagi') || str_contains($lower, 'sugeng')) {
+            $jawaban[] = 'Menyapa orang di jalan: "Sugeng enjing" (pagi), "Sugeng siang", "Sugeng sonten"; tambahkan "Mas", "Mbak", atau "Pak/Bu" sesuai lawan bicara.';
+        }
+
+        if (str_contains($lower, 'terima kasih') || str_contains($lower, 'makasih') || str_contains($lower, 'matur nuwun')) {
+            $jawaban[] = 'Berterima kasih kepada orang tua atau guru: "Matur sembah nuwun sanget".';
+        }
+
         if (str_contains($lower, 'makan') || str_contains($lower, 'mangan') || str_contains($lower, 'lapar') || str_contains($lower, 'dhahar')) {
-            return [
-                'balasan_teks' => 'Bahasa Jawa makan memiliki tingkatan: mangan untuk ngoko, nedha untuk krama madya, dan dhahar untuk orang tua. Contoh untuk orang tua: "Bapak sampun dhahar".',
-                'voice' => 'id-ID-ArdiNeural',
-                'expression' => 'curious',
-            ];
+            $jawaban[] = 'Kata "makan" bertingkat: mangan (ngoko), nedha (krama madya), dhahar (untuk orang tua). Contoh: "Bapak sampun dhahar".';
         }
 
-        // Kasus: jawaban pendek
+        if ($jawaban === []) {
+            $jawaban[] = 'Pintar! Pengucapan dan tata bahasamu sudah semakin tepat.';
+        }
+
         return [
-            'balasan_teks' => 'Pintar! Pengucapan dan tata bahasamu sudah semakin tepat.',
+            'balasan_teks' => implode(' ', $jawaban),
             'voice' => 'id-ID-ArdiNeural',
             'expression' => 'happy',
         ];
