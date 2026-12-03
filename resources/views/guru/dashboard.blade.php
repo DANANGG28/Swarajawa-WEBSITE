@@ -26,9 +26,9 @@
                 @php
                     $cards = [
                         [
-                            'label' => 'Total Siswa Diampu',
+                            'label' => 'Total Siswa',
                             'value' => $siswa->total(),
-                            'deskripsi' => 'Siswa pada kelas binaan Anda',
+                            'deskripsi' => 'Seluruh siswa terdaftar di sistem',
                             'ikon' => 'groups',
                             'link' => '#daftar-progres-siswa',
                             'action_label' => 'Lihat Progres Siswa',
@@ -43,8 +43,8 @@
                         ],
                         [
                             'label' => 'Kelas Diampu',
-                            'value' => $kelasList->count(),
-                            'deskripsi' => $kelasList->implode(', ') ?: 'Belum ada kelas aktif',
+                            'value' => $kelasDiampu->count(),
+                            'deskripsi' => $kelasDiampu->implode(', ') ?: 'Belum ada kelas diampu',
                             'ikon' => 'school',
                             'link' => '#filter-kelas-wrapper',
                             'action_label' => 'Pilih & Filter Kelas',
@@ -138,7 +138,7 @@
         <section id="daftar-progres-siswa" class="bg-surface-container-lowest rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
             <div class="px-5 py-4 border-b border-gray-100">
                 <h2 class="font-heading text-heading font-bold text-on-surface">Daftar Progres Siswa</h2>
-                <p class="font-caption text-caption text-gray-500">Hanya siswa pada kelas/mata pelajaran yang Anda ampu (FR-11)</p>
+                <p class="font-caption text-caption text-gray-500">Seluruh siswa terdaftar, termasuk yang belum mengerjakan soal (FR-11)</p>
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full text-left">
@@ -156,6 +156,7 @@
                     </thead>
                     <tbody class="divide-y divide-gray-100 font-body text-body">
                         @forelse ($siswa as $s)
+                            @php $pivot = $pivotMap[$s->id] ?? null; @endphp
                             <tr class="hover:bg-surface-container-low/40 transition-colors">
                                 <td class="px-5 py-3.5">
                                     <div class="flex flex-col">
@@ -163,8 +164,8 @@
                                         <span class="font-caption text-caption text-gray-500">NIS {{ $s->nis }}</span>
                                     </div>
                                 </td>
-                                <td class="px-5 py-3.5 font-semibold text-on-surface-variant">{{ $s->pivot->kelas }}</td>
-                                <td class="px-5 py-3.5 text-on-surface-variant">{{ $s->pivot->mata_pelajaran }}</td>
+                                <td class="px-5 py-3.5 font-semibold text-on-surface-variant">{{ $pivot?->pivot?->kelas ?? $s->kelas ?? '-' }}</td>
+                                <td class="px-5 py-3.5 text-on-surface-variant">{{ $pivot?->pivot?->mata_pelajaran ?? '-' }}</td>
                                 <td class="px-5 py-3.5">
                                     @php $selesai = $s->progres->where('status', \App\Models\ProgresSiswa::STATUS_SELESAI)->count(); @endphp
                                     <div class="flex items-center gap-2">
@@ -188,7 +189,7 @@
                         @empty
                             <tr>
                                 <td colspan="8" class="px-5 py-12 text-center text-gray-500 font-body text-body">
-                                    Belum ada siswa yang diampu. Hubungi superadmin untuk mengatur kelas/mapel.
+                                    Belum ada data siswa. Minta superadmin mendaftarkan akun siswa.
                                 </td>
                             </tr>
                         @endforelse

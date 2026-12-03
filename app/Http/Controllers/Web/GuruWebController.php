@@ -35,30 +35,42 @@ class GuruWebController extends Controller
         $guru = $this->guru();
         $totalLevel = LevelMateri::count();
 
-        $query = $guru->siswa()
-            ->with(['exp', 'strek', 'progres'])
-            ->withPivot(['kelas', 'mata_pelajaran']);
+        // Seluruh siswa ditampilkan — termasuk yang belum terhubung ke guru ini
+        // maupun yang belum mengerjakan soal (exp/strek/progres bisa kosong).
+        $query = Siswa::query()->with(['exp', 'strek', 'progres']);
 
         if ($request->filled('kelas')) {
-            $query->wherePivot('kelas', Kelas::normalizeNama($request->query('kelas')));
+            $query->where('kelas', Kelas::normalizeNama($request->query('kelas')));
         }
 
         if ($request->filled('q')) {
             $term = '%'.$request->query('q').'%';
-            $query->where(fn ($q) => $q->where('siswa.nama_lengkap', 'like', $term)->orWhere('siswa.nis', 'like', $term));
+            $query->where(fn ($q) => $q->where('nama_lengkap', 'like', $term)->orWhere('nis', 'like', $term));
         }
 
-        $siswa = $query->paginate(10)->withQueryString();
+        $siswa = $query->orderBy('nama_lengkap')->paginate(10)->withQueryString();
 
-        $kelasList = $guru->siswa()->distinct()->pluck('guru_siswa.kelas')->filter()->values();
+        // Sumber dropdown: data master `kelas` dari CRUD superadmin.
+        $kelasList = Kelas::daftarNama();
+
+        // Kelas yang benar-benar diampu (untuk kartu ringkasan).
+        $kelasDiampu = $guru->siswa()->distinct()->pluck('guru_siswa.kelas')->filter()->values();
+
+        // Peta pivot guru–siswa untuk kolom Mapel; siswa di luar pivot tetap tampil.
+        $pivotMap = $guru->siswa()
+            ->withPivot(['kelas', 'mata_pelajaran'])
+            ->get()
+            ->keyBy('id');
 
         return view('guru.dashboard', [
             'judul' => 'Pemantauan Siswa',
-            'subjudul' => 'Progres belajar siswa pada kelas/mapel yang Anda ampu',
+            'subjudul' => 'Progres belajar seluruh siswa',
             'role' => 'guru',
             'active' => 'dashboard',
             'siswa' => $siswa,
             'kelasList' => $kelasList,
+            'kelasDiampu' => $kelasDiampu,
+            'pivotMap' => $pivotMap,
             'totalLevel' => $totalLevel,
         ]);
     }
@@ -70,15 +82,12 @@ class GuruWebController extends Controller
     {
         $guru = $this->guru();
 
-        // Verifikasi bahwa siswa termasuk dalam kelas/mapel yang diampu oleh guru ini
+        // Pivot guru–siswa hanya untuk menampilkan kelas/mapel; guru dapat
+        // memantau seluruh siswa, termasuk yang belum terhubung ke dirinya.
         $pivotList = $guru->siswa()
             ->withPivot(['kelas', 'mata_pelajaran'])
             ->where('siswa.id', $siswa->id)
             ->get();
-
-        if ($pivotList->isEmpty()) {
-            abort(403, 'Anda tidak memiliki wewenang untuk melihat progres siswa ini.');
-        }
 
         $siswa->load(['exp', 'strek']);
 
@@ -194,8 +203,8 @@ class GuruWebController extends Controller
             ];
         }
 
-        $kelasList = $pivotList->pluck('pivot.kelas')->filter()->unique()->implode(', ');
-        $mapelList = $pivotList->pluck('pivot.mata_pelajaran')->filter()->unique()->implode(', ');
+        $kelasList = $pivotList->pluck('pivot.kelas')->filter()->unique()->implode(', ') ?: (string) $siswa->kelas;
+        $mapelList = $pivotList->pluck('pivot.mata_pelajaran')->filter()->unique()->implode(', ') ?: '-';
 
         return view('guru.detail-progres-siswa', [
             'judul' => 'Detail Progres Siswa',

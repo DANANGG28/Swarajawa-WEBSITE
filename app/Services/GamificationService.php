@@ -84,26 +84,50 @@ class GamificationService
     }
 
     /**
-     * @return array<int, array{peringkat: int, siswa_id: int, nama: string, kelas: ?string, foto: ?string, foto_url: ?string, total_exp: int}>
+     * @return array<int, array{peringkat: int, siswa_id: string, nama: string, kelas: ?string, foto: ?string, foto_url: ?string, total_exp: int}>
      */
-    public function leaderboard(?string $kelas = null, int $limit = 20): array
+    public function leaderboard(?string $kelas = null, ?int $limit = 20): array
     {
-        $query = Exp::query()
-            ->with('siswa')
-            ->orderByDesc('total_exp');
+        // Basis query adalah `siswa`, bukan `exp`, agar siswa yang belum pernah
+        // mengerjakan soal (belum punya baris `exp`) tetap tampil dengan 0 EXP.
+        $query = Siswa::query()
+            ->leftJoin('exp', 'exp.siswa_id', '=', 'siswa.id')
+            ->select('siswa.*')
+            ->selectRaw('COALESCE(exp.total_exp, 0) AS total_exp_urut')
+            ->orderByDesc('total_exp_urut')
+            ->orderBy('siswa.nama_lengkap');
 
         if ($kelas) {
-            $query->whereHas('siswa', fn ($q) => $q->where('kelas', $kelas));
+            $query->where('siswa.kelas', $kelas);
         }
 
-        return $query->limit($limit)->get()->values()->map(fn (Exp $exp, int $index): array => [
+        return $query->limit($limit)->get()->values()->map(fn (Siswa $siswa, int $index): array => [
             'peringkat' => $index + 1,
-            'siswa_id' => $exp->siswa_id,
-            'nama' => $exp->siswa?->nama_lengkap ?? '-',
-            'kelas' => $exp->siswa?->kelas,
-            'foto' => $exp->siswa?->foto,
-            'foto_url' => $exp->siswa?->foto_url,
-            'total_exp' => (int) $exp->total_exp,
+            'siswa_id' => $siswa->id,
+            'nama' => $siswa->nama_lengkap ?? '-',
+            'kelas' => $siswa->kelas,
+            'foto' => $siswa->foto,
+            'foto_url' => $siswa->foto_url,
+            'total_exp' => (int) $siswa->total_exp_urut,
         ])->all();
+    }
+
+    /**
+     * Peringkat seorang siswa pada papan skor (1 = teratas), memakai skala yang
+     * sama dengan leaderboard(): siswa tanpa baris `exp` dihitung 0 EXP.
+     */
+    public function rankFor(Siswa $siswa, ?string $kelas = null): int
+    {
+        $myExp = (int) (Exp::where('siswa_id', $siswa->id)->value('total_exp') ?? 0);
+
+        $query = Siswa::query()
+            ->leftJoin('exp', 'exp.siswa_id', '=', 'siswa.id')
+            ->whereRaw('COALESCE(exp.total_exp, 0) > ?', [$myExp]);
+
+        if ($kelas) {
+            $query->where('siswa.kelas', $kelas);
+        }
+
+        return $query->count() + 1;
     }
 }

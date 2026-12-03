@@ -7,9 +7,9 @@
             $currentTopik = ! empty($filterTopikId) ? ($topikList ?? collect())->firstWhere('id', $filterTopikId) : null;
         @endphp
         <nav class="flex items-center gap-2 font-caption text-caption text-gray-500 flex-wrap">
-            <a href="{{ route('superadmin.dashboard') }}" class="hover:text-primary-600 transition-colors">Dashboard</a>
+            <a href="{{ route('guru.dashboard') }}" class="hover:text-primary-600 transition-colors">Dashboard</a>
             <span class="material-symbols-outlined text-[14px] text-gray-400">chevron_right</span>
-            <a href="{{ route('superadmin.topik') }}" class="hover:text-primary-600 transition-colors">Topik</a>
+            <a href="{{ route('guru.topik') }}" class="hover:text-primary-600 transition-colors">Topik</a>
             <span class="material-symbols-outlined text-[14px] text-gray-400">chevron_right</span>
             @if ($currentTopik)
                 <span class="text-gray-500 font-medium">{{ $currentTopik->nama }}</span>

@@ -376,7 +376,7 @@
                                                 @endif
                                                 <div class="flex flex-col min-w-0">
                                                     <span class="font-bold text-on-surface text-xs sm:text-sm truncate max-w-[110px] sm:max-w-none block">{{ $item['nama'] }} {{ $isMe ? '(Anda)' : '' }}</span>
-                                                    <span class="font-caption text-[10px] sm:text-xs text-gray-500 hidden sm:block">Siswa Aktif</span>
+                                                    <span class="font-caption text-[10px] sm:text-xs text-gray-500 hidden sm:block">Siswa</span>
                                                 </div>
                                             </div>
                                         </td>
