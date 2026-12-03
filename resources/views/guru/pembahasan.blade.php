@@ -4,15 +4,15 @@
     <div class="flex flex-col gap-6 max-w-5xl mx-auto pt-2 pb-10 mt-4">
          {{-- Breadcrumb --}}
         <nav class="flex items-center gap-2 font-caption text-caption text-gray-500 flex-wrap">
-            <a href="{{ route('superadmin.dashboard') }}" class="hover:text-primary-600 transition-colors">Dashboard</a>
+            <a href="{{ route('guru.dashboard') }}" class="hover:text-primary-600 transition-colors">Dashboard</a>
             <span class="material-symbols-outlined text-[14px] text-gray-400">chevron_right</span>
-            <a href="{{ route('superadmin.topik') }}" class="hover:text-primary-600 transition-colors">Topik</a>
+            <a href="{{ route('guru.topik') }}" class="hover:text-primary-600 transition-colors">Topik</a>
             <span class="material-symbols-outlined text-[14px] text-gray-400">chevron_right</span>
             @if ($level->topik)
-                <a href="{{ route('superadmin.level-materi', ['topik_id' => $level->topik_id]) }}" class="hover:text-primary-600 transition-colors">{{ $level->topik->nama }}</a>
+                <a href="{{ route('guru.level-materi', ['topik_id' => $level->topik_id]) }}" class="hover:text-primary-600 transition-colors">{{ $level->topik->nama }}</a>
                 <span class="material-symbols-outlined text-[14px] text-gray-400">chevron_right</span>
             @endif
-            <a href="{{ route('superadmin.level-materi', $level->topik_id ? ['topik_id' => $level->topik_id] : []) }}" class="hover:text-primary-600 transition-colors">Level Materi</a>
+            <a href="{{ route('guru.level-materi', $level->topik_id ? ['topik_id' => $level->topik_id] : []) }}" class="hover:text-primary-600 transition-colors">Level Materi</a>
             <span class="material-symbols-outlined text-[14px] text-gray-400">chevron_right</span>
             <span class="text-gray-500">Level {{ $level->urutan }}: {{ $level->nama_materi }}</span>
             <span class="material-symbols-outlined text-[14px] text-gray-400">chevron_right</span>

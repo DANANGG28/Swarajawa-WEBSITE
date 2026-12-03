@@ -2,12 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Models\Exp;
 use App\Models\Guru;
+use App\Models\Kelas;
 use App\Models\LevelMateri;
 use App\Models\ProgresSiswa;
 use App\Models\Siswa;
 use App\Models\Soal;
 use App\Models\Superadmin;
+use App\Services\GamificationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -38,6 +41,37 @@ class WebDashboardTest extends TestCase
         $this->actingAs($guru, 'guru')->get('/guru/level-materi')->assertOk();
         $this->actingAs($guru, 'guru')->get('/guru/soal?level_materi_id='.$level->id)->assertOk();
         $this->actingAs($guru, 'guru')->get('/superadmin/dashboard')->assertForbidden();
+    }
+
+    public function test_guru_dashboard_menampilkan_semua_siswa_termasuk_yang_tidak_diampu(): void
+    {
+        $guru = Guru::factory()->create();
+        Kelas::create(['nama' => '10A']);
+        Kelas::create(['nama' => '10B']);
+
+        $diampu = Siswa::factory()->create(['nama_lengkap' => 'Siswa Diampu', 'kelas' => '10A']);
+        $asing = Siswa::factory()->create(['nama_lengkap' => 'Siswa Asing', 'kelas' => '10B']);
+
+        $guru->siswa()->attach($diampu->id, ['kelas' => '10A', 'mata_pelajaran' => 'Bahasa Jawa']);
+
+        $response = $this->actingAs($guru, 'guru')->get('/guru/dashboard');
+
+        $response->assertOk();
+        $response->assertSee('Siswa Diampu');
+        $response->assertSee('Siswa Asing');
+        // Dropdown kelas mengikuti data master, bukan hanya kelas yang diampu.
+        $response->assertSee('10B');
+    }
+
+    public function test_guru_dapat_membuka_detail_progres_siswa_yang_tidak_diampu(): void
+    {
+        $guru = Guru::factory()->create();
+        $asing = Siswa::factory()->create(['kelas' => '10B']);
+
+        $this->actingAs($guru, 'guru')
+            ->get(route('guru.siswa.progres', $asing))
+            ->assertOk()
+            ->assertSee($asing->nama_lengkap);
     }
 
     public function test_guru_can_create_level_materi_via_web_form(): void
@@ -241,6 +275,39 @@ class WebDashboardTest extends TestCase
                 'bobot_exp' => 10,
             ])->assertStatus(422)->assertJsonValidationErrors('tipe_soal');
         }
+    }
+
+    public function test_papan_skor_menampilkan_siswa_yang_belum_punya_exp(): void
+    {
+        $aktif = Siswa::factory()->create(['nama_lengkap' => 'Siswa Aktif', 'kelas' => '10A']);
+        $pasif = Siswa::factory()->create(['nama_lengkap' => 'Siswa Pasif', 'kelas' => '10A']);
+
+        Exp::create(['siswa_id' => $aktif->id, 'total_exp' => 50]);
+
+        $response = $this->actingAs($pasif, 'siswa')->get('/papan-skor?scope=sekolah');
+
+        $response->assertOk();
+        $response->assertSee('Siswa Pasif');
+        $response->assertSee('Siswa Aktif');
+        $response->assertSee('50 XP');
+        $response->assertSee('0 XP');
+    }
+
+    public function test_leaderboard_service_mengurutkan_siswa_tanpa_exp_di_bawah(): void
+    {
+        $aktif = Siswa::factory()->create(['nama_lengkap' => 'Aktif', 'kelas' => '10A']);
+        $pasif = Siswa::factory()->create(['nama_lengkap' => 'Pasif', 'kelas' => '10A']);
+
+        Exp::create(['siswa_id' => $aktif->id, 'total_exp' => 50]);
+
+        $board = app(GamificationService::class)->leaderboard('10A', null);
+
+        $this->assertCount(2, $board);
+        $this->assertSame('Aktif', $board[0]['nama']);
+        $this->assertSame(1, $board[0]['peringkat']);
+        $this->assertSame('Pasif', $board[1]['nama']);
+        $this->assertSame(0, $board[1]['total_exp']);
+        $this->assertSame(2, $board[1]['peringkat']);
     }
 
     public function test_siswa_can_access_siswa_area_after_login(): void

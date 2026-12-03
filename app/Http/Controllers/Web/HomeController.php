@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
-use App\Models\Exp;
 use App\Models\JawabanSiswa;
 use App\Models\Kelas;
 use App\Models\LevelMateri;
@@ -360,17 +359,14 @@ class HomeController extends Controller
         $scope = $request->query('scope') === 'sekolah' ? 'sekolah' : 'kelas';
         $filterKelas = $scope === 'sekolah' ? null : $kelasSiswa;
 
-        $leaderboard = $this->gamification->leaderboard($filterKelas, 50);
+        // Tanpa batas: seluruh siswa pada cakupan ikut tampil, termasuk yang
+        // belum pernah mengerjakan soal (0 EXP).
+        $leaderboard = $this->gamification->leaderboard($filterKelas, null);
         $juaraSekolah = $this->gamification->leaderboard(null, 1)[0] ?? null;
 
         $myExp = (int) ($siswa->exp()->value('total_exp') ?? 0);
         $myStreak = (int) ($siswa->strek()->value('current_streak') ?? 0);
-
-        $expQuery = Exp::query();
-        if ($filterKelas) {
-            $expQuery->whereHas('siswa', fn ($q) => $q->where('kelas', $filterKelas));
-        }
-        $myRank = $expQuery->where('total_exp', '>', $myExp)->count() + 1;
+        $myRank = $this->gamification->rankFor($siswa, $filterKelas);
 
         $top1 = $leaderboard[0] ?? null;
         $top2 = $leaderboard[1] ?? null;
@@ -406,7 +402,7 @@ class HomeController extends Controller
         $currentStreak = (int) ($strek?->current_streak ?? 0);
         $highestStreak = (int) ($strek?->highest_streak ?? 0);
 
-        $myRank = Exp::where('total_exp', '>', $totalExp)->count() + 1;
+        $myRank = $this->gamification->rankFor($siswa);
 
         $completedLevels = ProgresSiswa::where('siswa_id', $siswa->id)
             ->where('status', ProgresSiswa::STATUS_SELESAI)
