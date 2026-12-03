@@ -5,15 +5,18 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Services\GoogleSiswaService;
 use App\Support\AuthContext;
+use App\Support\GoogleIdTokenVerifier;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Laravel\Socialite\Facades\Socialite;
 use Throwable;
 
 class GoogleAuthController extends Controller
 {
-    public function __construct(private readonly GoogleSiswaService $googleSiswa) {}
+    public function __construct(
+        private readonly GoogleSiswaService $googleSiswa,
+        private readonly GoogleIdTokenVerifier $idTokenVerifier,
+    ) {}
 
     /**
      * Login aplikasi mobile memakai Google ID token (native Google Sign-In).
@@ -25,9 +28,7 @@ class GoogleAuthController extends Controller
         ]);
 
         try {
-            $googleUser = Socialite::driver('google')
-                ->stateless()
-                ->userFromToken($request->input('id_token'));
+            $googleUser = $this->idTokenVerifier->userFromIdToken($request->input('id_token'));
         } catch (Throwable $e) {
             report($e);
 

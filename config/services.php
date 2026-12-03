@@ -34,6 +34,15 @@ return [
         'client_id' => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
         'redirect' => env('GOOGLE_REDIRECT_URI'),
+
+        // Client ID aplikasi mobile. ID token dari Google Sign-In native
+        // ber-`aud` client ID aplikasi (dipakai sebagai `serverClientId`),
+        // bukan client ID web di atas. Pisahkan beberapa nilai dengan koma.
+        'mobile_client_ids' => array_values(array_filter(array_map('trim', explode(
+            ',',
+            (string) (env('GOOGLE_MOBILE_CLIENT_IDS')
+                ?: '915311225235-kekuops6gtuuu206nq145kfdv0p8e0a3.apps.googleusercontent.com')
+        )))),
     ],
 
     'ses' => [

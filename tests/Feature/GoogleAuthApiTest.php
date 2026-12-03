@@ -107,4 +107,28 @@ class GoogleAuthApiTest extends TestCase
 
         $this->assertDatabaseCount('siswa', 1);
     }
+
+    public function test_google_login_accepts_token_issued_to_mobile_client_id(): void
+    {
+        // ID token Google Sign-In native ber-`aud` client ID aplikasi mobile,
+        // bukan client ID web yang dipakai driver google default.
+        config(['services.google.mobile_client_ids' => ['mobile-client.apps.googleusercontent.com']]);
+
+        $webProvider = Mockery::mock();
+        $webProvider->shouldReceive('stateless')->andReturnSelf();
+        $webProvider->shouldReceive('userFromToken')->andThrow(new \Exception('Invalid ID token audience.'));
+
+        $mobileProvider = Mockery::mock();
+        $mobileProvider->shouldReceive('stateless')->andReturnSelf();
+        $mobileProvider->shouldReceive('userFromToken')
+            ->andReturn(SocialiteUser::fake(['email' => 'andi@gmail.com']));
+
+        Socialite::shouldReceive('driver')->with('google')->andReturn($webProvider);
+        Socialite::shouldReceive('buildProvider')->andReturn($mobileProvider);
+
+        $this->postJson('/api/auth/google', ['id_token' => 'mobile-token'])
+            ->assertOk()
+            ->assertJson(['role' => 'siswa'])
+            ->assertJsonStructure(['message', 'role', 'user', 'token']);
+    }
 }
