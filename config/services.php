@@ -67,13 +67,20 @@ return [
     'groq' => [
         'api_key' => env('GROQ_API_KEY'),
         'whisper_model' => env('GROQ_WHISPER_MODEL', 'whisper-large-v3'),
+        // Glosarium kosakata Jawa untuk mem-bias Whisper. Kosong = tidak dikirim.
+        'prompt' => env('GROQ_WHISPER_PROMPT', ''),
         // Gateway ai.sinau-app.my.id belum punya kredensial STT
         // ("No credentials for provider: groq"), jadi default tetap Groq langsung.
         'transcription_url' => env('STT_TRANSCRIPTION_URL', 'https://api.groq.com/openai/v1/audio/transcriptions'),
+        // Cadangan LLM ketika gateway AI tidak bisa dijangkau (DNS/refused/timeout).
+        'chat_url' => env('GROQ_CHAT_URL', 'https://api.groq.com/openai/v1/chat/completions'),
+        'chat_model' => env('GROQ_CHAT_MODEL', 'qwen/qwen3.8-27b'),
     ],
 
     'stt' => [
-        'driver' => env('STT_DRIVER', 'groq'),
+        // Scribe akurat untuk `jav`; Whisper Groq cepat tapi salah kosakata Jawa
+        // ("nyuwun" → "nyewon"). Groq hanya cadangan.
+        'driver' => env('STT_DRIVER', 'elevenlabs'),
     ],
 
     'edge_tts' => [

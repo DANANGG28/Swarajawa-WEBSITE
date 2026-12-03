@@ -67,18 +67,93 @@ class ChatClient
         $url = AiGateway::chatUrl($this->baseUrl);
 
         if ($url === '' || empty($this->apiKey)) {
-            return null;
+            return $this->completeWithGroq($messages, $options);
         }
 
+        $gatewayReached = false;
+
         foreach ($this->candidates($options) as $model) {
-            $content = $this->request($url, $messages, ['model' => $model] + $options);
+            [$content, $transportError] = $this->request($url, $messages, ['model' => $model] + $options);
 
             if ($content !== null) {
                 return $content;
             }
+
+            // HTTP response apa pun (termasuk 4xx/5xx) berarti gateway hidup;
+            // hanya kegagalan transport yang berarti gateway tidak bisa dijangkau.
+            if (! $transportError) {
+                $gatewayReached = true;
+            }
         }
 
-        return null;
+        return $gatewayReached ? null : $this->completeWithGroq($messages, $options);
+    }
+
+    /**
+     * Cadangan ketika gateway tidak bisa dijangkau sama sekali (DNS/refused/timeout).
+     *
+     * Gateway `ai.sinau-app.my.id` dan proxy lokal `localhost:20128` tidak selalu
+     * hidup. Tanpa cadangan ini, Voice Tutor dan chatbot hanya bisa membalas
+     * teks template, bukan menjawab pertanyaan siswa.
+     *
+     * @param  array<int, array{role: string, content: string}>  $messages
+     * @param  array<string, mixed>  $options
+     */
+    private function completeWithGroq(array $messages, array $options): ?string
+    {
+        $url = (string) config('services.groq.chat_url', '');
+        $key = (string) config('services.groq.api_key', '');
+
+        if ($url === '' || $key === '') {
+            return null;
+        }
+
+        $payload = [
+            'model' => (string) config('services.groq.chat_model', 'qwen/qwen3.8-27b'),
+            ...$options,
+            'stream' => false,
+        ];
+        unset($payload['model_fallback']);
+
+        $content = $this->postChat($url, $key, $messages, $payload);
+
+        // Groq menolak `response_format: json_object` bila model gagal menutup
+        // JSON dalam batas token ("json_validate_failed"). Ulangi tanpa mode JSON;
+        // parser tutor tetap bisa membaca balasan berpagar ```json.
+        if ($content === null && isset($payload['response_format'])) {
+            unset($payload['response_format']);
+            $content = $this->postChat($url, $key, $messages, $payload);
+        }
+
+        return $content;
+    }
+
+    /**
+     * @param  array<int, array{role: string, content: string}>  $messages
+     * @param  array<string, mixed>  $payload
+     */
+    private function postChat(string $url, string $apiKey, array $messages, array $payload): ?string
+    {
+        $response = Http::withToken($apiKey)
+            ->acceptJson()
+            ->timeout($this->timeout)
+            ->post($url, array_merge(['messages' => $messages], $payload));
+
+        if (! $response->successful()) {
+            Log::warning('Chat fallback request failed', [
+                'model' => $payload['model'] ?? null,
+                'status' => $response->status(),
+                'body' => mb_substr($response->body(), 0, 300),
+            ]);
+
+            return null;
+        }
+
+        $content = $response->json('choices.0.message.content');
+
+        return is_string($content) && trim($content) !== '' && ! $this->isUnavailableNotice($content)
+            ? $content
+            : null;
     }
 
     /**
@@ -107,8 +182,9 @@ class ChatClient
     /**
      * @param  array<int, array{role: string, content: string}>  $messages
      * @param  array<string, mixed>  $payload
+     * @return array{0: ?string, 1: bool} Isi balasan dan penanda kegagalan transport.
      */
-    private function request(string $url, array $messages, array $payload): ?string
+    private function request(string $url, array $messages, array $payload): array
     {
         try {
             $response = Http::withToken((string) $this->apiKey)
@@ -126,7 +202,7 @@ class ChatClient
                     'body' => mb_substr($response->body(), 0, 500),
                 ]);
 
-                return null;
+                return [null, false];
             }
 
             $content = $response->json('choices.0.message.content');
@@ -134,7 +210,7 @@ class ChatClient
             if (! is_string($content) || trim($content) === '') {
                 Log::warning('ChatClient empty content', ['model' => $payload['model'] ?? null]);
 
-                return null;
+                return [null, false];
             }
 
             if ($this->isUnavailableNotice($content)) {
@@ -143,17 +219,17 @@ class ChatClient
                     'body' => mb_substr($content, 0, 200),
                 ]);
 
-                return null;
+                return [null, false];
             }
 
-            return $content;
+            return [$content, false];
         } catch (Throwable $e) {
             Log::warning('ChatClient exception', [
                 'model' => $payload['model'] ?? null,
                 'message' => $e->getMessage(),
             ]);
 
-            return null;
+            return [null, true];
         }
     }
 

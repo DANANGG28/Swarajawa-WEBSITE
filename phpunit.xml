@@ -34,5 +34,10 @@
         <env name="NIGHTWATCH_ENABLED" value="false"/>
         <env name="AI_PROVIDER_BASE_URL" value="http://ai.test/v1" force="true"/>
         <env name="AI_PROVIDER_API_KEY" value="test-key" force="true"/>
+        <!-- Tes tidak boleh memanggil vendor STT/LLM sungguhan. -->
+        <env name="STT_DRIVER" value="elevenlabs" force="true"/>
+        <env name="ELEVENLABS_API_KEY" value="" force="true"/>
+        <env name="GROQ_API_KEY" value="" force="true"/>
+        <env name="GROQ_CHAT_URL" value="" force="true"/>
     </php>
 </phpunit>

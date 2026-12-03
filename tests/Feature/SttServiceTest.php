@@ -149,9 +149,64 @@ class SttServiceTest extends TestCase
     }
 
     /**
-     * Request multipart menyimpan field sebagai daftar `name`/`contents`,
-     * bukan array asosiatif seperti request JSON.
+     * Scribe harus didahulukan: Whisper Groq salah kosakata Jawa
+     * ("nyuwun" → "nyewon", "becik ketitik" → "becek ke titik").
      */
+    public function test_elevenlabs_is_preferred_over_groq_for_javanese(): void
+    {
+        config()->set('services.stt.driver', 'elevenlabs');
+        config()->set('services.elevenlabs.api_key', 'el_test');
+
+        Http::fake([
+            'api.elevenlabs.io/*' => Http::response(['language_code' => 'jav', 'text' => 'sugeng enjing, mas']),
+            'api.groq.com/*' => Http::response(['text' => 'sugeng enjing mas', 'segments' => []]),
+        ]);
+
+        $result = app(SttService::class)->transcribeFile($this->audio(), 'jav');
+
+        $this->assertSame('sugeng enjing, mas', $result['text']);
+        $this->assertFalse($result['mock']);
+        Http::assertSent(fn ($request): bool => str_contains($request->url(), 'api.elevenlabs.io'));
+        Http::assertNotSent(fn ($request): bool => str_contains($request->url(), 'api.groq.com'));
+    }
+
+    /**
+     * Driver Groq tetap bisa dipilih lewat env, dan gagal Groq jatuh ke Scribe.
+     */
+    public function test_falls_back_to_elevenlabs_when_groq_fails(): void
+    {
+        config()->set('services.stt.driver', 'groq');
+        config()->set('services.elevenlabs.api_key', 'el_test');
+
+        Http::fake([
+            'api.groq.com/*' => Http::response(['error' => 'boom'], 500),
+            'api.elevenlabs.io/*' => Http::response(['language_code' => 'jav', 'text' => 'becik ketitik ala ketara']),
+        ]);
+
+        $result = app(SttService::class)->transcribeFile($this->audio(), 'jav');
+
+        $this->assertSame('becik ketitik ala ketara', $result['text']);
+        $this->assertFalse($result['mock']);
+    }
+
+    /**
+     * Glosarium Whisper hanya dikirim bila diisi; kosong = tidak dikirim.
+     */
+    public function test_groq_prompt_is_sent_only_when_configured(): void
+    {
+        config()->set('services.groq.prompt', '');
+        config()->set('services.elevenlabs.api_key', null);
+
+        Http::fake(['api.groq.com/*' => Http::response(['text' => 'tes', 'segments' => []])]);
+
+        app(SttService::class)->transcribeFile($this->audio(), 'jav');
+        Http::assertSent(fn ($request): bool => $this->multipartField($request, 'prompt') === null);
+
+        config()->set('services.groq.prompt', 'nyuwun pangapunten, kula badhe');
+        app(SttService::class)->transcribeFile($this->audio(), 'jav');
+        Http::assertSent(fn ($request): bool => $this->multipartField($request, 'prompt') === 'nyuwun pangapunten, kula badhe');
+    }
+
     private function multipartField($request, string $name): mixed
     {
         foreach ($request->data() as $part) {
