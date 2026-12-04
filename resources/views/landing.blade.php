@@ -539,6 +539,74 @@
                 </div>
             </section>
 
+            <!-- UNDUH APLIKASI -->
+            <section class="max-w-[1200px] mx-auto px-4 sm:px-margin py-20 w-full" id="unduh">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-center">
+                    <div class="lg:col-span-5 flex flex-col gap-space-sm reveal-up">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-primary-tint text-primary font-label-sm text-label-sm font-bold uppercase tracking-wider w-fit sticker-sm">
+                            Unduh Aplikasi
+                        </div>
+                        <h2 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">
+                            Bawa SINAU APP ke Ponselmu
+                        </h2>
+                        <p class="font-body-md text-body-md text-on-surface-variant">
+                            Versi Android sudah bisa dipasang dari GitHub Releases. Versi iOS masih dalam build privat dan belum dibagikan ke publik.
+                        </p>
+                    </div>
+
+                    <div class="lg:col-span-7 flex flex-col gap-space-md w-full">
+                        <!-- Android: rilis publik -->
+                        <div class="bg-surface-light rounded-2xl p-space-lg sticker md:rotate-[-0.4deg] flex flex-col sm:flex-row sm:items-center gap-space-md sm:gap-space-lg">
+                            <div class="w-14 h-14 rounded-xl bg-primary-tint text-primary flex items-center justify-center shrink-0 sticker-sm">
+                                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                    <rect x="6" y="2" width="12" height="20" rx="2.5"></rect>
+                                    <line x1="11" y1="18" x2="13" y2="18"></line>
+                                </svg>
+                            </div>
+                            <div class="flex flex-col min-w-0">
+                                <span class="font-label-sm text-label-sm text-primary uppercase tracking-wider font-bold">Android &middot; APK</span>
+                                <h3 class="font-headline-sm text-headline-sm text-on-surface">Unduh langsung, tanpa Play Store</h3>
+                                <p class="font-body-sm text-body-sm text-on-surface-variant">
+                                    Berkas APK terbaru tersedia di halaman release GitHub. Izinkan "instal dari sumber tidak dikenal" saat memasang.
+                                </p>
+                            </div>
+                            <a class="shrink-0 inline-flex items-center justify-center gap-2 px-6 py-3 rounded bg-primary-container text-on-primary font-label-lg text-label-lg font-bold sticker-btn hover:bg-primary w-full sm:w-auto"
+                               href="https://github.com/DANANGG28/SwaraJawa-MOBILE/releases/latest"
+                               target="_blank" rel="noopener">
+                                <span>Unduh APK</span>
+                                <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"></path>
+                                </svg>
+                            </a>
+                        </div>
+
+                        <!-- iOS: build privat, bukan tombol -->
+                        <div class="bg-surface-container-high rounded-2xl p-space-lg border-[3px] border-outline-variant flex flex-col sm:flex-row sm:items-center gap-space-md sm:gap-space-lg md:rotate-[0.4deg]">
+                            <div class="w-14 h-14 rounded-xl bg-surface-container text-outline flex items-center justify-center shrink-0">
+                                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                    <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                </svg>
+                            </div>
+                            <div class="flex flex-col min-w-0">
+                                <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-bold">iOS &middot; build privat</span>
+                                <h3 class="font-headline-sm text-headline-sm text-on-surface">Belum tersedia untuk publik</h3>
+                                <p class="font-body-sm text-body-sm text-on-surface-variant">
+                                    Build iOS masih diuji internal. Hubungi tim bila butuh akses pengujian.
+                                </p>
+                            </div>
+                            <span class="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-surface-container text-outline font-label-md text-label-md font-bold border-2 border-outline-variant w-full sm:w-auto">
+                                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+                                    <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                </svg>
+                                <span>Close / Private</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
             <!-- CALL TO ACTION -->
             <section class="max-w-[1200px] mx-auto px-4 sm:px-margin py-20 w-full" id="gabung">
                 <div class="rounded-3xl bg-primary text-on-primary p-space-xl md:p-16 relative overflow-hidden sticker flex flex-col md:flex-row items-center justify-between gap-space-xl" id="cta-panel">
